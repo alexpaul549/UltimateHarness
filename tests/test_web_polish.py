@@ -309,6 +309,8 @@ def test_settings_reads_as_a_preferences_window_of_grouped_rows(page):
     about = page.eval("document.querySelector('#dialog .pane').textContent")
     assert "Settings" in about and "Conversations" in about and "Freehand" not in about
     assert page.eval("$('side').querySelector('.side-foot').innerText.trim()") == "Settings"
+    page.wait_for("document.querySelector('#dialog .about-hero img')?.naturalWidth > 0")
+    assert page.eval("$('about').textContent") == ""
     page.eval("document.querySelector('#dialog .settings-close').click()")
     assert not page.eval("dialog.open")
 
