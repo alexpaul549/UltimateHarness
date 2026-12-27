@@ -148,8 +148,8 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 .desktop.mac:has(body > .pop) :is(#head, #drawer > header, .drag) { -webkit-app-region: no-drag; }
 .brand { display: flex; align-items: center; justify-content: space-between; padding: 2px 0 12px 8px; }
 .brand-tools { display: flex; gap: 2px; }
-.logo { display: block; line-height: 0; }
-.logo img { height: 27px; width: auto; }
+.logo { display: block; flex: 1; min-width: 0; line-height: 0; }
+.logo img { display: block; width: min(180px, 100%); height: auto; }
 #search.on { color: var(--ink); background: var(--press); }
 .find input { width: 100%; background: var(--raised); border: 1px solid var(--hair); padding: 5px 10px;
               font-size: var(--text-m); border-radius: var(--radius-m); }
@@ -266,27 +266,8 @@ section.folded > :not(.side-head, .side-mark) { display: none; }
                        color: var(--soft); }
 .side-foot #settings .i { color: var(--muted); }
 .side-foot #settings:hover { color: var(--ink); }
-.quota-ring { flex: none; width: 14px; height: 14px; border-radius: 50%;
-  background: conic-gradient(var(--fill-strong) calc((100 - var(--left)) * 1%), var(--ok) 0);
-  -webkit-mask: radial-gradient(circle, transparent 4px, #000 4.5px);
-  mask: radial-gradient(circle, transparent 4px, #000 4.5px); }
-.quota-ring.low { background: conic-gradient(var(--fill-strong) calc((100 - var(--left)) * 1%), var(--red) 0); }
-#service-wrap { position: relative; min-width: 0; margin-left: auto; display: flex; }
-.side-foot #service { min-width: 0; display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px;
-                      font-size: var(--text-s); color: var(--muted); }
-.side-foot #service .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.side-foot #service:hover { color: var(--ink); }
-#service-card { position: absolute; right: 0; bottom: 100%; margin-bottom: 8px; z-index: 20; width: 230px;
-  display: none; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 3px 9px; align-items: center;
-  padding: 12px 14px; background: var(--raised); border: 1px solid var(--hair); border-radius: var(--radius-l);
-  box-shadow: var(--shadow); font-size: var(--text-s); color: var(--ink); }
-#service-wrap:hover #service-card:not([hidden]), #service:focus-visible + #service-card:not([hidden]) {
-  display: grid; }
-#service-card b { grid-column: 1 / -1; font-weight: 600; margin-bottom: 5px; text-transform: capitalize; }
-#service-card .row { display: contents; }
-#service-card .left { font-variant-numeric: tabular-nums; font-weight: 500; }
-#service-card .when { grid-column: 2 / -1; margin-bottom: 6px; font-size: var(--text-s); color: var(--muted); }
-.side-foot #about { padding-right: 8px; }
+.side-foot #theme-toggle { flex: none; margin-left: auto; color: var(--muted); }
+.side-foot #theme-toggle:hover { color: var(--ink); }
 
 main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%;
        background: var(--bg); }
@@ -1542,7 +1523,7 @@ dialog.settings .keys-button.recording { box-shadow: var(--ring); background: va
 
 /* about: who and which */
 .about-hero { display: flex; align-items: center; gap: 16px; padding: 4px 0 6px; }
-.about-hero img { width: 52px; height: 52px; border-radius: var(--radius-l); }
+.about-hero .about-mark { width: 72px; height: auto; flex: none; object-fit: contain; border-radius: var(--radius-l); }
 .about-hero b { display: block; font-size: var(--text-xl); font-weight: 600; }
 .about-hero span { display: block; font-size: var(--text-m); color: var(--muted); }
 
@@ -1871,16 +1852,7 @@ dialog:not(.settings):not(.rewind-dialog) .row .btn.danger { background: var(--r
 dialog:not(.settings):not(.rewind-dialog) .row .btn.danger:hover { background: color-mix(in srgb, var(--red) 86%,
   black); }
 
-/* The README lettering is outlined, so it stays identical offline on every platform. */
-.welcome-brand { width: min(300px, 70%); margin: 0 auto 22px; }
-.welcome-brand img { width: 100%; height: auto; }
-.welcome-tagline { width: min(390px, 90%); margin: 0 auto 12px; }
-.welcome-tagline img { display: block; width: 100%; height: auto; }
-/* welcome-motion.js: a drawing over the logo and the lettering while they are written, the images hidden under it */
-.welcome-brand, .welcome-tagline { position: relative; }
-.welcome-brand.writing > img, .welcome-tagline.writing > img { visibility: hidden; }
-.welcome-motion { position: absolute; left: 0; top: 0; width: 100%; height: auto; overflow: visible;
-                  pointer-events: none; }
+.welcome-tagline { width: min(390px, 90%); margin: 0 auto 12px; color: var(--ink); }
 
 .turn.live > summary > .shimmer { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

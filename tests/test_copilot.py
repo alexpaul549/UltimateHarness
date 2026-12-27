@@ -58,10 +58,10 @@ def test_login_default_models_logout_without_copying_tokens(monkeypatch, capsys,
 
 
 def test_missing_sdk_or_auth_has_actionable_error(monkeypatch):
-    assert "freehand login copilot" in session.credentials_problem({"provider": "copilot"})
+    assert "ultimateharness login copilot" in session.credentials_problem({"provider": "copilot"})
     monkeypatch.setattr(copilot, "available", lambda: False)
-    assert "Python 3.11+" in session.credentials_problem({"provider": "copilot"})
-    with pytest.raises(copilot.CopilotError, match="Install Copilot"):
+    assert "Python 3.11 or later" in session.credentials_problem({"provider": "copilot"})
+    with pytest.raises(copilot.CopilotError, match="Install the UltimateHarness Copilot integration"):
         copilot.Bridge().request("status")
 
 
@@ -356,8 +356,8 @@ def test_packaged_app_runs_the_adapter_on_the_installed_sdk(monkeypatch, tmp_pat
 
 
 @pytest.mark.parametrize("answer,expected", [
-    ("", "Install Copilot support"),
-    ("0.0.1", "is version 0.0.1, but this app is .* uv tool upgrade freehand-ai"),
+    ("", "Install the UltimateHarness Copilot integration"),
+    ("0.0.1", "is version 0.0.1, but this app is .* same version as the desktop app"),
     ("999.0.0", "is version 999.0.0, but this app is .* Update the desktop app"),
 ])
 def test_packaged_app_without_a_matching_sdk_says_what_to_do(monkeypatch, tmp_path, answer, expected):
@@ -406,7 +406,7 @@ def test_desktop_shares_one_probe_budget_and_does_not_restart_for_hint(monkeypat
         raise subprocess.TimeoutExpired(command, timeout)
 
     monkeypatch.setattr(copilot.subprocess, "run", run)
-    with pytest.raises(copilot.CopilotError, match="Install Copilot"):
+    with pytest.raises(copilot.CopilotError, match="Install the UltimateHarness Copilot integration"):
         copilot.Bridge().start()
     assert timeouts == [5, 3]
 

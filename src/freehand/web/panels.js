@@ -301,7 +301,7 @@
   const suggestBranch = () => {
     const words = (input.value || "").toLowerCase().match(/[a-z0-9]+/g) || [];
     const slug = words.slice(0, 5).join("-").slice(0, 40);
-    return `freehand/${slug || new Date().toISOString().slice(0, 10)}`;
+    return `ultimateharness/${slug || new Date().toISOString().slice(0, 10)}`;
   };
   async function chooseWorktree(base) {
     const branch = await askText(tr("New worktree", "新工作树"), tr(`The conversation gets a folder of its own on a new `

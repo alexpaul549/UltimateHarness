@@ -22,8 +22,8 @@ except ImportError:
     import pylaunch
 
 IDLE_SECONDS = 60
-INSTALL = ('Install Copilot support with Python 3.11+: uv tool install --python 3.12 "freehand-ai[copilot]". '
-           "The desktop app uses that installation when both are the same version.")
+INSTALL = ("Install the UltimateHarness Copilot integration with Python 3.11 or later. "
+           "See the Copilot setup guide.")
 
 
 class CopilotError(Exception):
@@ -124,8 +124,9 @@ def install_hint() -> str:
     if not found or found == mine:
         return INSTALL
     older = [int(n) for n in re.findall(r"\d+", found)] < [int(n) for n in re.findall(r"\d+", mine)]
-    action = "Update it: uv tool upgrade freehand-ai" if older else "Update the desktop app to use it."
-    return f"The installed freehand command is version {found}, but this app is {mine}. {action}"
+    action = ("Update UltimateHarness to the same version as the desktop app." if older else
+              "Update the desktop app to use the installed integration.")
+    return f"The installed UltimateHarness command is version {found}, but this app is {mine}. {action}"
 
 
 def interpreter() -> str | None:
@@ -173,7 +174,8 @@ def storage() -> Any:
 
 
 def storage_notice() -> str:
-    return ("Freehand runs the official Copilot runtime with its system keychain turned off, so your GitHub sign-in "
+    return ("UltimateHarness runs the official Copilot runtime with its system keychain turned off, "
+            "so your GitHub sign-in "
             f"is kept in a file under {storage()} instead of the keychain.")
 
 

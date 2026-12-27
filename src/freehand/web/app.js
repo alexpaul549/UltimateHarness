@@ -1,4 +1,4 @@
-// The page of `freehand web` and of the desktop app. No dependencies: it talks to server.py with fetch and one
+// The page of `ultimateharness web` and of the desktop app. No dependencies: it talks to server.py with fetch and one
 // EventSource per open session, and draws what control.py reports. md.js turns text into markup.
 "use strict";
 
@@ -104,12 +104,14 @@ view.folded = new Set(recall("folded", []));
 view.sectionsFolded = new Set(recall("sectionsFolded", []));   // Pinned, Conversations or Projects, folded
 view.next = recall("next", null);                     // the model and effort picked before there is a session
 
-// One fetch's answer, as api() and the group fetches both read one: a 401/403 is the page outliving its server
-// (STALE), anything else not-ok raises the server's message. The group fetches share this so they cannot show
-// "The request failed." where api() would say the page is stale. Not named "answer": tests assign that global.
+// All API fetches check the instance that answered, so only a replaced server makes this page stale.
 const readResponse = async (response) => {
   const data = await response.json().catch(() => ({ error: `The server answered ${response.status}.` }));
-  if (response.status === 401 || response.status === 403) throw Object.assign(new Error(STALE), { code: "stale" });
+  const pageInstance = document.querySelector('meta[name="ultimateharness-server-instance"]')?.content;
+  const responseInstance = response.headers.get("X-UltimateHarness-Instance");
+  if (pageInstance && responseInstance && pageInstance !== responseInstance) {
+    throw Object.assign(new Error(STALE), { code: "stale" });
+  }
   if (!response.ok) {
     throw Object.assign(new Error(data.error || "The request failed."), data, { httpStatus: response.status });
   }
@@ -129,8 +131,8 @@ async function api(path, body) {
   return readResponse(response);
 }
 const GONE = "UltimateHarness's server cannot be reached. Is `ultimateharness web` still running? What you typed is kept.";
-const STALE = "This page is from a server that has since restarted. Open the address `freehand web` printed "
-  + "(running it again prints it); what you typed is kept.";
+const STALE = "This page is from a server that has since restarted. Open the address printed by "
+  + "`ultimateharness web`, or rerun that command for a new address; what you typed is kept.";
 const at = (path) => `/api/sessions/${view.session}/${path}`;
 const withTicket = (path, ticket) => `${path}${path.includes("?") ? "&" : "?"}ticket=${encodeURIComponent(ticket)}`;
 const authURL = (path) => {
@@ -165,7 +167,7 @@ const refreshAssetTicket = async (id) => {
 const exportSession = async (id, format = "") => {
   try {
     const blob = await fetchBlob(`/api/sessions/${id}/export${format ? `?format=${format}` : ""}`);
-    saveBlob(blob, `freehand-${id}.${format || "html"}`);
+    saveBlob(blob, `ultimateharness-${id}.${format || "html"}`);
   } catch (err) {
     notice(err.message);
   }
@@ -444,9 +446,44 @@ function fitEffort(effort, offered) {
     && LEVELS.indexOf(e) > LEVELS.indexOf(best)) ? e : best));
 }
 
+const LIGHT_HORSE_LOGO = "ultimateharness-logo.png?v=5";
+const DARK_HORSE_LOGO = "ultimateharness-logo-dark.png?v=1";
+
+function darkThemeActive() {
+  const theme = document.documentElement.dataset.theme;
+  return theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+
+function horseLogoSource() {
+  return darkThemeActive() ? DARK_HORSE_LOGO : LIGHT_HORSE_LOGO;
+}
+
+function updateBrandMarks() {
+  const dark = darkThemeActive(), source = horseLogoSource();
+  document.querySelectorAll("img.horse-logo").forEach((mark) => {
+    if (mark.getAttribute("src") !== source) mark.src = source;
+  });
+  const favicon = $("app-favicon");
+  if (favicon) {
+    favicon.href = dark ? DARK_HORSE_LOGO : "ultimate-favicon.svg";
+    favicon.type = dark ? "image/png" : "image/svg+xml";
+  }
+}
+
 function applyTheme(theme = "dark") {
   if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
+  paintThemeToggle();
+  updateBrandMarks();
+}
+
+function paintThemeToggle() {
+  const button = $("theme-toggle");
+  if (!button) return;
+  const dark = darkThemeActive();
+  button.replaceChildren(icon(dark ? "moon" : "sun"));
+  button.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  button.setAttribute("aria-pressed", String(dark));
 }
 
 // Menu rows: [label, action, cls, shortcut], "-" for a rule, a bare string for a heading.
@@ -3141,64 +3178,6 @@ function modelName(name, text) {
   return span;
 }
 
-// The service beside Settings. Where it reports what is left of a plan (/api/workbench/limits), a ring shows its
-// shortest limit and hovering lists them all; a service that reports nothing is a name only.
-const serviceLimits = { name: null, item: null, at: 0, asking: false, drawn: "" };
-function limitName(w) {
-  return w.minutes >= 10080 ? "Weekly limit" : w.minutes >= 1440 ? `${Math.round(w.minutes / 1440)}-day limit`
-    : w.minutes ? `${Math.round(w.minutes / 60)}h limit` : "Limit";
-}
-function resetsIn(t) {
-  const mins = Math.max(0, Math.round((t * 1000 - Date.now()) / 60000)), d = Math.floor(mins / 1440);
-  const h = Math.floor(mins % 1440 / 60), m = mins % 60;
-  return `Resets in ${d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`}`;
-}
-function paintService() {
-  const name = serviceLimits.name, item = serviceLimits.item, node = $("service"), card = $("service-card");
-  const windows = item && item.state === "ok" ? item.windows : [];
-  const left = (w) => Math.round(100 - w.used_percent);
-  const ring = (n) => {
-    const mark = el("span", "quota-ring" + (n <= 10 ? " low" : ""));
-    mark.style.setProperty("--left", String(n));
-    return mark;
-  };
-  // the button is rebuilt only when what it shows changed: one rebuilt under the pointer loses the click in progress
-  const drawn = JSON.stringify([name, windows.map(left)]);
-  if (drawn !== serviceLimits.drawn) {
-    serviceLimits.drawn = drawn;
-    $("service-wrap").hidden = !name;
-    node.replaceChildren(el("span", "name", name || ""));
-    node.title = windows.length ? "" : "The service this conversation uses";
-    // the shortest window is the one a long task runs into first: of five hours and a week, the five hours
-    const first = [...windows].sort((a, b) => (a.minutes || Infinity) - (b.minutes || Infinity))[0];
-    if (first) node.prepend(ring(left(first)));
-  }
-  card.hidden = !windows.length;
-  if (!windows.length) return;
-  card.replaceChildren(el("b", "", item.plan ? `${name} · ${item.plan}` : name));
-  for (const w of windows) {
-    const row = el("span", "row");
-    row.append(ring(left(w)), el("span", "what", limitName(w)), el("span", "left", `${left(w)}% left`));
-    card.append(row);
-    if (w.resets_at) card.append(el("span", "when", resetsIn(w.resets_at)));
-  }
-}
-async function drawService(name, fresh = false) {
-  const changed = name !== serviceLimits.name;
-  if (changed) Object.assign(serviceLimits, { name, item: null, at: 0 });
-  paintService();
-  // asked when the service changes and again when looked at, at most once a minute (the server keeps it that long)
-  if (!name || serviceLimits.asking || !(changed || (fresh && Date.now() - serviceLimits.at > 60000))) return;
-  serviceLimits.asking = true;
-  try {
-    const found = await api("/api/workbench/limits");
-    if (name !== serviceLimits.name) return;
-    serviceLimits.item = (found.items || []).find((item) => item.service === name) || null;
-    serviceLimits.at = Date.now();
-    paintService();
-  } catch { /* the name stays; a ring that cannot be read is not drawn */ } finally { serviceLimits.asking = false; }
-}
-
 function drawModel() {
   const from = view.state || (view.overview && view.overview.ready ? view.overview : {});
   const chip = $("model");
@@ -3228,8 +3207,6 @@ function drawModel() {
     : view.state ? "Set when the model is done, for your next message" : "For the session your message starts",
   view.state?.account || ""].filter(Boolean).join("\n");          // which key and endpoint: asked, not always said
   chip.append(icon("down"));
-  // whose plan or key the open conversation uses (or a new one would), beside Settings where it is changed
-  drawService(from.service || "");
   chip.hidden = !from.model;
 }
 
@@ -3292,7 +3269,6 @@ async function loadOverview(cwd, current = () => true, refreshSidebar = true) {
   try { localStorage.setItem("freehand.cwd", data.cwd); } catch { /* not kept */ }
   applyTheme(data.theme);
   if (!view.state || pickerName() !== previousName) drawModel();
-  $("about").textContent = "";                        // the version is in Settings, About
   drawSessions();
   if (view.sidebar && refreshSidebar) loadSidebarPage();
   return data;
@@ -3876,19 +3852,16 @@ const deleteSession = guard(async (id, title) => {
 
 const NEEDS_MODEL = "Connect a model to send this. Your message stays here until you do.";
 
-// *still*: the same page drawn again in place (after Settings changed), not a new session arriving: it does not write
-// itself again
+// Keep the setup cursor behavior stable while the empty welcome is redrawn.
 let setupSeen = false;
-function welcome(still = false) {
+function welcome() {
   const box = el("div", "welcome");
-  const brand = el("div", "welcome-brand");
-  for (const theme of ["light", "dark"]) {
-    const logo = el("img", `on-${theme}`);
-    logo.src = `ultimate-logo-${theme}.svg`;
-    logo.alt = "UltimateHarness";
-    brand.append(logo);
-  }
-  box.append(brand);
+  const mark = el("img", "welcome-mark horse-logo");
+  mark.src = horseLogoSource();
+  mark.alt = "UltimateHarness horse logo";
+  mark.width = 1664;
+  mark.height = 1360;
+  box.append(mark);
   const ready = !view.overview || view.overview.ready;
   if (ready && $("notice").querySelector("[data-needs-model]")) notice("");   // connected: said and done
   if (!ready) {
@@ -3916,7 +3889,7 @@ function welcome(still = false) {
       tile.addEventListener("click", () => connect(tab));
       tiles.append(tile);
     }
-    setup.append(tiles, el("p", "setup-note", "UltimateHarness talks to the service directly, with your own account or key."));
+    setup.append(tiles, el("p", "setup-note", "Talks to the service directly, with your own account or key."));
     box.append(setup);
     // The page has just been opened and nothing can be sent yet: the cursor does not wait in the message box, though
     // typing still goes there. Whoever then starts or opens a conversation has it there, as ever.
@@ -3926,13 +3899,7 @@ function welcome(still = false) {
     setupSeen = true;
     return box;
   }
-  const title = el("h2", "welcome-title welcome-tagline");
-  const lettering = el("img");
-  lettering.src = "welcome-tagline.svg";
-  lettering.alt = "Give the model a freehand!";
-  title.append(lettering);
-  box.append(title);
-  if (!still) window.freehandWelcomeMotion?.(box);
+  box.append(el("h2", "welcome-title welcome-tagline", "Give the model room to work!"));
   if (view.overview) {                                // the next session's project, or its own persistent folder
     const where = el("button", "chip where");
     where.type = "button";
@@ -5055,7 +5022,7 @@ async function send(mode = "steer") {
     view.sentPics = null;
     giveBack();
     notice(err.message);
-    if (/freehand login/.test(err.message)) connect("chatgpt");
+    if (/(?:ultimateharness|freehand) login/.test(err.message)) connect("chatgpt");
   } finally {
     started();
     view.sending = false;
@@ -6333,7 +6300,7 @@ const SETTINGS_HEADS = {
   shortcuts: ["Shortcuts", "Keys for what you do most. Choose one and press the new keys."],
   account: ["Models", "The model new conversations use, and how UltimateHarness reaches it. Open conversations keep theirs."],
   context: ["Context", "What happens when a long conversation outgrows the model's context window."],
-  mcp: ["MCP servers", "Tools from MCP servers. The model reaches them from bash with freehand mcp."],
+  mcp: ["MCP servers", "Tools from MCP servers. The model reaches them from bash with ultimateharness mcp."],
   skills: ["Skills", "Instructions you keep for particular kinds of task, read by the model when one matches."],
   usage: ["Usage", "What your conversations cost, estimated from the tokens they used."],
   workspaces: ["Workspaces", "Folders UltimateHarness made so a conversation could work apart from your checkout."],
@@ -6452,7 +6419,7 @@ async function openSettings(tab = null, adding = null) {
         data = await api(path, { ...body, ...settingsLocation });
         if (data?.values) view.notify = data.values.notify;
         draw();
-        loadOverview().then(() => { if (!view.session) log.replaceChildren(welcome(true)); });
+        loadOverview().then(() => { if (!view.session) log.replaceChildren(welcome()); });
         return true;
       } catch (err) {
         toast(err.message);
@@ -6539,7 +6506,7 @@ async function openSettings(tab = null, adding = null) {
               });
             } else {
               shown = el("span", "hand", "Restart required");
-              detail += " Stop and restart freehand web, then reopen its address.";
+              detail += " Stop and restart ultimateharness web, then reopen its address.";
             }
           }
           const row = card(words.title, detail, shown);
@@ -6715,9 +6682,11 @@ async function openSettings(tab = null, adding = null) {
       },
       about() {
         const hero = el("div", "about-hero");
-        const mark = el("img");
-        mark.src = "favicon.svg";
+        const mark = el("img", "about-mark horse-logo");
+        mark.src = horseLogoSource();
         mark.alt = "";
+        mark.width = 1664;
+        mark.height = 1360;
         const words = el("div");
         words.append(el("b", "", `UltimateHarness ${data.version}`),
                      el("span", "", "One loop, one bash tool, and a transcript the model edits itself."));
@@ -6731,8 +6700,8 @@ async function openSettings(tab = null, adding = null) {
           row.querySelector(".what span")?.classList.add("mono");
           pane.append(row);
         }
-        pane.append(el("p", "lede", "The terminal has the same conversations: freehand -c continues the latest one "
-          + "here, freehand --resume picks one."));
+        pane.append(el("p", "lede", "The terminal has the same conversations: ultimateharness -c continues the latest "
+          + "one here, ultimateharness --resume picks one."));
       },
     };
 
@@ -6978,10 +6947,22 @@ $("scrim").addEventListener("click", () => {
   if (app.classList.contains("nav")) { app.classList.remove("nav"); drawSideButtons(); } else closeDrawer();
 });
 $("settings").addEventListener("click", () => openSettings());
-$("service").addEventListener("click", () => openSettings("usage"));
-for (const kind of ["mouseenter", "focus"]) {
-  $("service").addEventListener(kind, () => drawService(serviceLimits.name || "", true));
-}
+$("theme-toggle").addEventListener("click", async () => {
+  const current = document.documentElement.dataset.theme
+    || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = current === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { await api("/api/settings", { key: "web_theme", value: next, ...locationBody() }); }
+  catch (err) { toast(err.message); }
+});
+paintThemeToggle();
+updateBrandMarks();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (!document.documentElement.dataset.theme) {
+    paintThemeToggle();
+    updateBrandMarks();
+  }
+});
 $("model").addEventListener("click", () => pickModelAndEffort());
 $("drawer-close").addEventListener("click", closeDrawer);
 $("latest").addEventListener("click", () => {
@@ -7182,7 +7163,7 @@ function arrive(key, brought, opened) {
     }
     keepDraft();
   }
-  log.replaceChildren(welcome(true));
+  log.replaceChildren(welcome());
   toBottom();
   setState(null);
   if (view.cwd && view.overview?.trust === true) api("/api/warm-snapshot", { cwd: view.cwd }).catch(() => {});

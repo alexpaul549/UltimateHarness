@@ -246,7 +246,7 @@ def test_autologin_can_be_turned_off_and_login_still_works(fake, capsys, monkeyp
     monkeypatch.setenv("FREEHAND_MCP_AUTOLOGIN", "0")
     assert cli.main(["mcp", "add", "docs", "--url", fake.url]) == 0
     assert cli.main(["mcp", "tools", "docs"]) == 1
-    assert "run `freehand mcp login docs`" in capsys.readouterr().err and not fake.registered
+    assert "run `ultimateharness mcp login docs`" in capsys.readouterr().err and not fake.registered
     assert cli.main(["mcp", "login", "docs", "--timeout", "20"]) == 0
     assert "Signed in to docs" in capsys.readouterr().out
     assert cli.main(["mcp", "tools", "docs"]) == 0

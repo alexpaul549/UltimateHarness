@@ -701,10 +701,11 @@ class Controller:
                 return "queued"
             if self.locked_elsewhere():
                 self.elsewhere = True
-                raise ControlError("The model is working on this session in another Freehand window or terminal. "
-                                   "Your message stays in the input: send it once that turn is done.")
+                raise ControlError("The model is working on this session in another UltimateHarness window "
+                                   "or terminal. Your message stays in the input: send it once that turn is done.")
             if osutil.WINDOWS and not osutil.find_bash():
-                raise ControlError(f"Freehand needs Git Bash: {osutil.NO_BASH}. Then restart Freehand and send again.")
+                raise ControlError(f"UltimateHarness needs Git Bash: {osutil.NO_BASH}. "
+                                   "Then restart UltimateHarness and send again.")
             problem = session.credentials_problem(self.agent.cfg)
             if problem:
                 raise ControlError(problem)
@@ -966,7 +967,7 @@ class Controller:
             # taken by another process just now: the message was not sent, and goes back to the input
             self.elsewhere = True
             self.emit({"type": "turn_end", "status": "error", "not_sent": [asked], "give_back": [asked],
-                       "summary": "The model is working on this session in another Freehand window or terminal; "
+                       "summary": "The model is working on this session in another UltimateHarness window or terminal; "
                                   "your message was not sent."})
             return False
         except Exception as exc:  # noqa: BLE001

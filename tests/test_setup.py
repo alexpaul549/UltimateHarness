@@ -52,9 +52,10 @@ def test_print_mode_without_credentials_says_how_to_get_them_and_sends_nothing(t
     monkeypatch.chdir(tmp_path)
     assert cli.main(["-p", "say hi"]) == 2
     err = capsys.readouterr().err
-    assert "freehand login " in err and "freehand login openai" in err and "freehand login anthropic" in err
+    assert ("ultimateharness login " in err and "ultimateharness login openai" in err
+            and "ultimateharness login anthropic" in err)
     assert cli.main(["--provider", "anthropic", "-p", "say hi"]) == 2
-    assert "freehand login anthropic" in capsys.readouterr().err
+    assert "ultimateharness login anthropic" in capsys.readouterr().err
     assert not list(session.sessions_dir().iterdir())                         # no session is left behind
 
 
@@ -62,7 +63,7 @@ def test_a_gateway_or_a_local_server_needs_no_credentials():
     assert session.credentials_problem({"provider": "openai-responses", "api_base": "http://127.0.0.1:4000/v1"}) is None
     assert session.credentials_problem({"provider": "openai-chat", "api_base": "http://127.0.0.1:11434/v1"}) is None
     assert session.credentials_problem({"provider": "openai-responses", "auth": "none"}) is None
-    assert "freehand login" in session.credentials_problem({"provider": "openai-responses"})
+    assert "ultimateharness login" in session.credentials_problem({"provider": "openai-responses"})
 
 
 def test_a_saved_api_key_signs_requests_and_is_never_printed(tmp_path, monkeypatch, capsys, isolated_home):
@@ -128,7 +129,7 @@ def test_a_message_without_credentials_is_kept_in_the_input_and_nothing_is_sent(
     drv = Driver(d, tmp_path)
     auth.Store().set_api_key("OPENAI_API_KEY", None)
     drv.send("hello there\r")
-    wait_until(lambda: drv.app.asking == "Set up Freehand", what="the ways to sign in")
+    wait_until(lambda: drv.app.asking == "Set up UltimateHarness", what="the ways to sign in")
     drv.send("\x1b")                                                          # not now
     wait_until(lambda: drv.app.prompt.app.is_running and drv.app.prompt.buffer.text == "hello there",
                what="the message back in the input")
@@ -553,5 +554,5 @@ def test_headless_login_hint_does_not_echo_custom_configuration(tmp_path, monkey
     assert cli.main(["--provider", "anthropic", "--api-key-env", name, "-p", "hi", "--json"]) == 2
     out, err = capsys.readouterr()
     assert name not in err and name not in out
-    assert "freehand login anthropic" in err
+    assert "ultimateharness login anthropic" in err
     assert json.loads(out)["error_code"] == "credentials"

@@ -275,7 +275,7 @@ def plan_text(agent: Agent) -> str:
     if provider == "anthropic":
         key = key_text(env)
         return (f"Anthropic API{via} · {key}" if key else f"Anthropic API · {unnamed}" if unnamed
-                else "Anthropic API · no key: freehand login anthropic")
+                else "Anthropic API · no key: ultimateharness login anthropic")
     if provider == providers.COPILOT:
         return "Using GitHub Copilot subscription (official SDK)"
     if provider == "openai-chat":
@@ -1779,7 +1779,7 @@ class Interactive:
         used = [f"{kfmt(m['input_tokens'])} in · {kfmt(m['output_tokens'])} out"] if m.get("input_tokens") else []
         cost = cost_text(self.agent, long=False)
         return " · ".join(["Session saved", *used, *([cost] if cost else []),
-                           f"freehand -c resumes it here (or --resume {self.dir.name})"])
+                           f"ultimateharness -c resumes it here (or --resume {self.dir.name})"])
 
     def follow_output(self) -> None:
         """With ctrl+o open, the running command's whole output grows in the log as it comes."""
@@ -1836,7 +1836,7 @@ class Interactive:
             self.wait_stage(cut=True)
             self.release()
         if self.log is None:
-            self.renderer.notice("Session saved · freehand -c resumes it here")
+            self.renderer.notice("Session saved · ultimateharness -c resumes it here")
         return 0
 
     def compose(self, text: str) -> tuple[str, list[tuple[str, bytes]], list[str], list[str]]:
@@ -1969,8 +1969,8 @@ class Interactive:
             try:
                 self.agent.add_user_context(shared)
             except SessionBusy:
-                self.renderer.notice("The model is working on this session in another Freehand window or terminal; "
-                                     "this output was not shared.", "warn")
+                self.renderer.notice("The model is working on this session in another UltimateHarness window "
+                                     "or terminal; this output was not shared.", "warn")
                 return
         later = "at its next step" if self.busy else "with your next message"
         self.renderer.info(Text(f"The model will see this output {later} (!! runs without sharing).", style="dim"))
@@ -2088,7 +2088,7 @@ class Interactive:
             return
         if mode == "system" and sys.platform == "darwin":
             message = "Turn finished" if status in ("replied", "done") else f"Turn ended: {status}"
-            subprocess.run(["osascript", "-e", f'display notification "{message}" with title "Freehand"'],
+            subprocess.run(["osascript", "-e", f'display notification "{message}" with title "UltimateHarness"'],
                            capture_output=True, timeout=5)
         else:
             sys.stdout.write("\a")
@@ -2753,7 +2753,7 @@ class Interactive:
             else:
                 self.say("Usage: /rename <title>", "dim")
         elif cmd == "/export":
-            target = Path(arg).expanduser() if arg else self.cwd / f"freehand-{self.dir.name}.html"
+            target = Path(arg).expanduser() if arg else self.cwd / f"ultimateharness-{self.dir.name}.html"
             text = session.export_markdown(self.dir) if target.suffix.lower() in (".md", ".markdown") else export.export_html(self.dir)
             target.write_text(text, encoding="utf-8")
             link = Text("Saved ")
@@ -2794,7 +2794,7 @@ class Interactive:
                 ("Paste an Anthropic API key", "for Claude models; kept the same way"),
                 ("Another service: OpenRouter, DeepSeek, Gemini…", "paste its API key; or a gateway or local server"),
                 ("Continue with GitHub Copilot", "your Copilot subscription; requires the optional official SDK")]
-        pick = self.select("Set up Freehand" if missing else "Sign in", rows, filterable=False,
+        pick = self.select("Set up UltimateHarness" if missing else "Sign in", rows, filterable=False,
                            subtitle=("Nothing to sign requests with yet. " if missing else "")
                            + "Pick how the model is reached; /login brings this list back.")
         if pick == 3:
@@ -2814,7 +2814,7 @@ class Interactive:
                 return self.adopt_credentials()
             self.say("A gateway (LiteLLM, OpenRouter) or a local server (Ollama, vLLM) is named in "
                      f"{short_path(session.settings_path())}: \"api_base\" and \"provider\", or \"gateway\" for one "
-                     "that serves several model families. `freehand login --key-env NAME` saves its key.\n"
+                     "that serves several model families. `ultimateharness login --key-env NAME` saves its key.\n"
                      f"How to: docs/gateway.md · {GATEWAY_DOC}")
             return not missing
         if pick == 4:
@@ -2863,12 +2863,12 @@ class Interactive:
             return
         acct, first = got
         if not acct.get("plan_usage"):
-            self.say("Plan usage was not granted, so Freehand cannot use your ChatGPT plan with this sign-in. "
+            self.say("Plan usage was not granted, so UltimateHarness cannot use your ChatGPT plan with this sign-in. "
                      "/login again and allow it, or save an API key.", "warn")
             return
         self.say(f"Signed in with ChatGPT as {acct.get('email') or acct.get('subject')}.", "ok")
         if first:
-            self.say("You're using your ChatGPT plan — Freehand's requests count toward your ChatGPT plan "
+            self.say("You're using your ChatGPT plan — UltimateHarness requests count toward your ChatGPT plan "
                      f"usage. Manage usage: {auth.USAGE_URL}", "bold")
 
     def ask_places(self, service: str, label: str) -> dict[str, str] | None:
@@ -2974,7 +2974,8 @@ class Interactive:
             found.append((name, f"{service} API key" if service else f"API key {name}", f"saved as {name}"))
         if not found:
             self.say("Nothing to remove: no ChatGPT sign-in and no saved API key."
-                     + (" A key in the environment is not Freehand's to remove." if self.credentials() else ""), "dim")
+                     + (" A key in the environment is not UltimateHarness's to remove."
+                        if self.credentials() else ""), "dim")
             return
         chosen = found
         if len(found) > 1:
@@ -3001,12 +3002,12 @@ class Interactive:
     # ---- /mcp, /diff, /copy ---------------------------------------------------------------------------------------- #
     def mcp(self, arg: str = "") -> None:
         """The person's MCP servers; one of them, asked for its tools. Looking only: the model reaches a server from
-        bash, and servers are added and removed with `freehand mcp`."""
+        bash, and servers are added and removed with `ultimateharness mcp`."""
         from freehand import mcp
         known = mcp.servers(session.load_settings())
         if not known:
-            self.say("No MCP servers. Add one from a shell: `freehand mcp add NAME -- COMMAND [ARGS...]` or "
-                     "`freehand mcp add NAME --url URL`.", "dim")
+            self.say("No MCP servers. Add one from a shell: `ultimateharness mcp add NAME -- COMMAND [ARGS...]` or "
+                     "`ultimateharness mcp add NAME --url URL`.", "dim")
             return
         names = list(known)
         if arg and arg not in known:
@@ -3015,7 +3016,7 @@ class Interactive:
         if not arg:
             pick = self.select("MCP servers", [(n, mcp.describe(known[n])) for n in names],
                                subtitle="Enter asks a server for its tools. The model reaches them from bash "
-                                        "(freehand mcp tools, freehand mcp call).")
+                                        "(ultimateharness mcp tools, ultimateharness mcp call).")
             if pick is None:
                 return
             arg = names[pick]
@@ -3156,7 +3157,7 @@ class Interactive:
         self.forget_inputs()
         self.start_over()
         self.say(f"Forked into {d.name}; the conversation goes on here. {before} is kept as it was: "
-                 f"/resume or freehand --resume {before}.", "dim")
+                 f"/resume or ultimateharness --resume {before}.", "dim")
 
     def resume(self) -> None:
         """This folder's sessions to switch to; ctrl+a every folder's. ctrl+r renames the one marked, ctrl+d moves
@@ -3316,7 +3317,8 @@ class Interactive:
                     transcript = {}
                 items = transcript.get("items", transcript) if isinstance(transcript, dict) else transcript
                 if items:
-                    self.say("This session has been used in another Freehand. /new starts a fresh session.", "err")
+                    self.say("This session has been used in another UltimateHarness. "
+                             "/new starts a fresh session.", "err")
                     return
                 connections.mutate({"operation": "activate", "id": cid, "model": model})
                 overrides = {k: v for k, v in self.overrides.items() if k not in session.CONNECTION_SETTINGS}
@@ -3495,7 +3497,7 @@ def _fetch_models(cfg: dict[str, Any]) -> list[str]:
     key = None if cfg.get("auth") == "none" else providers.request_key(str(cfg.get("api_key_env") or ""))
     if provider == "anthropic":
         if not key:
-            raise connections.DiscoveryGuidance("No Anthropic API key: `freehand login anthropic` saves one "
+            raise connections.DiscoveryGuidance("No Anthropic API key: `ultimateharness login anthropic` saves one "
                                                 f"(or set ${cfg.get('api_key_env')}).")
         return [m["slug"] for m in session.refresh_models(key, cfg["api_base"], provider, timeout=5)]
     can_list = key or provider == "openai-chat" or cfg.get("auth") == "none"

@@ -55,10 +55,46 @@ def test_desktop_packages_use_the_current_icons():
 
 
 def test_web_serves_the_same_brand_assets_that_ship_on_disk():
-    for name in ("ultimate-favicon.svg", "ultimate-logo-light.svg", "ultimate-logo-dark.svg", "ultimate.css"):
+    for name in ("ultimate-favicon.svg", "ultimate-logo-light.svg", "ultimate-logo-dark.svg",
+                 "ultimateharness-logo.png", "ultimateharness-logo-dark.png", "ultimate.css"):
         data, content_type = server.STATIC["/" + name]
-        assert content_type == ("text/css; charset=utf-8" if name.endswith(".css") else "image/svg+xml")
+        expected = ("text/css; charset=utf-8" if name.endswith(".css") else
+                    "image/png" if name.endswith(".png") else "image/svg+xml")
         assert data == (ROOT / "src/freehand/web" / name).read_bytes()
+        assert content_type == expected
+
+
+def test_sidebar_uses_text_and_the_supplied_logo_is_in_the_welcome_area():
+    page = (ROOT / "src/freehand/web/index.html").read_text(encoding="utf-8")
+    sidebar = page.split('<div class="brand">', 1)[1].split("</div>", 1)[0]
+    assert '<span class="logo-wordmark">UltimateHarness</span>' in sidebar
+    assert "<img" not in sidebar
+    app = (ROOT / "src/freehand/web/app.js").read_text(encoding="utf-8")
+    assert "welcome-brand" not in app
+    assert "Give the model room to work!" in app
+    assert 'el("img", "welcome-mark horse-logo")' in app
+    assert 'const LIGHT_HORSE_LOGO = "ultimateharness-logo.png?v=5"' in app
+    assert 'const DARK_HORSE_LOGO = "ultimateharness-logo-dark.png?v=1"' in app
+    assert app.count("mark.src = horseLogoSource();") == 2
+    assert 'querySelectorAll("img.horse-logo")' in app
+    assert "welcome-attachment" not in app
+    styles = (ROOT / "src/freehand/web/app.css").read_text(encoding="utf-8")
+    assert ".welcome-attachment" not in styles
+    for name in ("index.html", "app.js", "i18n.js", "workbench.js", "welcome-tagline.svg",
+                 "favicon.svg", "logo-on-light.svg", "logo-on-dark.svg"):
+        text = (ROOT / "src/freehand/web" / name).read_text(encoding="utf-8").lower()
+        for obsolete in ("freehand web", "freehand -c", "freehand --resume", "freehand mcp",
+                         "freehand-ai[", "give the model a freehand", "aria-label=\"freehand\"",
+                         "<title>freehand</title>"):
+            assert obsolete not in text, f"{name} still contains visible legacy branding: {obsolete}"
+    asset = (ROOT / "src/freehand/web/ultimateharness-logo.png").read_bytes()
+    assert asset.startswith(b"\x89PNG\r\n\x1a\n")
+    assert struct.unpack(">II", asset[16:24]) == (1664, 1360)
+    assert asset[25] == 6
+    dark_asset = (ROOT / "src/freehand/web/ultimateharness-logo-dark.png").read_bytes()
+    assert dark_asset.startswith(b"\x89PNG\r\n\x1a\n")
+    assert struct.unpack(">II", dark_asset[16:24]) == (1664, 1360)
+    assert dark_asset[25] == 6
 
 
 def test_readme_describes_the_complete_project_and_its_upstream_license():

@@ -103,7 +103,7 @@
 
   // The lettering comes in as the name does, its soft edge and its slide in proportion to its size.
   function lettering(svg, tag) {
-    const shape = svg.querySelector("path"), vb = svg.viewBox.baseVal, scale = vb.width / 904.75;
+    const shape = svg.querySelector("path, text"), vb = svg.viewBox.baseVal, scale = vb.width / 904.75;
     const soft = 32 * scale * 1.6, line = wiper(svg, tag, shape, vb.x - 20, vb.width + soft + 40, vb.x,
       vb.x + vb.width + soft);
     return (t) => line(out3(seg(t, ...T.line)), seg(t, T.line[0], T.line[0] + 350), soft, 23 * scale);

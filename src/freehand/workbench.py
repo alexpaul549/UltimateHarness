@@ -79,7 +79,7 @@ def windows_editor_command(editor: str, path: Path, line: int | None = None) -> 
     Windows file name, and % (which is expanded even inside quotes) is refused."""
     program = shutil.which(editor)
     if not program:
-        raise WorkbenchError(f"The {editor} command was not found. Add it to PATH and restart Freehand.", 409)
+        raise WorkbenchError(f"The {editor} command was not found. Add it to PATH and restart UltimateHarness.", 409)
     goto = line is not None and editor != "zed"
     target = f"{path}:{max(1, line)}" if goto else str(path)
     if not program.lower().endswith((".cmd", ".bat")):

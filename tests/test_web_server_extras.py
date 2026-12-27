@@ -44,7 +44,7 @@ def test_a_turn_another_process_runs_is_followed_and_a_message_sent_meanwhile_is
         wait_until(lambda: any(e["type"] == "external" and e["state"]["elsewhere"] for e in seen),
                    what="the page to hear of the other turn")
         status, refused = client.request(at + "/message", {"text": "me too"})
-        assert status == 409 and "another Freehand window or terminal" in refused["error"]
+        assert status == 409 and "another UltimateHarness window or terminal" in refused["error"]
         assert client.request("/api/state")[1]["sessions"][0]["busy"] is True     # the sidebar says it works
         wait_until(lambda: any(e["type"] == "external" and e.get("done") for e in seen), timeout=15,
                    what="the other turn to end")

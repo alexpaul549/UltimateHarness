@@ -564,7 +564,8 @@ def export_html(d: Path) -> str:
             + "".join(f'<div class="meta">{html.escape(line)}</div>' for line in facts if line) + "</header>")
     return ("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-            f"<title>{html.escape(title)} · Freehand</title><style>{CSS}</style></head><body><main>{head}"
+            f"<title>{html.escape(title)} · UltimateHarness</title><style>{CSS}</style></head><body><main>{head}"
             + "\n".join(out)
-            + f"<footer>Exported from Freehand {__version__} on {time.strftime('%Y-%m-%d %H:%M')} · session "
+            + f"<footer>Exported from UltimateHarness {__version__} on "
+              f"{time.strftime('%Y-%m-%d %H:%M')} · session "
               f"{html.escape(d.name)}</footer></main></body></html>\n")

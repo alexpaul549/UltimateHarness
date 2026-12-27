@@ -60,7 +60,7 @@ def check_policy(snapshot: Any) -> None:
             or data.get("bypassPermissionsDisabled") or data.get("policyHelperFailure")
             or data.get("sandboxEnabledByUndeterminedPolicy")):
         raise CopilotError("This Copilot connection has managed settings or unresolved policy. "
-                           "Freehand's external tool loop cannot enforce those controls; use an approved "
+                           "UltimateHarness's external tool loop cannot enforce those controls; use an approved "
                            "Copilot client instead.", 403)
 
 
@@ -147,7 +147,7 @@ class Turn:
             self.finish = data.get("finishReason") or ""
             self.refusal = bool(data.get("contentFilterTriggered")) or self.finish == "content_filter"
         elif kind == "session.error":
-            # The deliberate one-turn SDK limit is the handoff to Freehand, not a failed model response.
+            # The deliberate one-turn SDK limit is the handoff to UltimateHarness, not a failed model response.
             if data.get("errorType") == "max_tool_turns" and self.complete:
                 return
             status = data.get("statusCode") or 400
@@ -198,7 +198,7 @@ class Turn:
 
 
 def options() -> dict:
-    # Disable all ambient instruction/tool discovery: the existing Freehand prompt and tool schemas are authoritative.
+    # Disable ambient instruction/tool discovery: the UltimateHarness prompt and tool schemas are authoritative.
     return {"enable_config_discovery": False, "instructions": {"skip_custom_instructions": True},
             "hooks": {"enable_repository_hooks": False, "enable_host_hooks": False},
             "state": {"infinite_sessions": {"enabled": False}, "memory": {"enabled": False},
@@ -319,10 +319,10 @@ async def login(client: Any, sdk: Any, internal: Any, emit: Callable[[dict], Any
             if outcome == "needs-plaintext-consent":
                 if not allow_plaintext or answered:
                     raise CopilotError(
-                        "GitHub authorized the sign-in, but it was not saved. Freehand runs the Copilot runtime with "
-                        f"its system keychain turned off, so the sign-in can only be kept in a file under {storage()}"
-                        ", and that needs your agreement. Run `freehand login copilot` and agree, or use a supported "
-                        "environment token; see docs/copilot.md.")
+                        "GitHub authorized the sign-in, but it was not saved. UltimateHarness runs the Copilot "
+                        f"runtime with its system keychain turned off, so the sign-in can only be kept in a file "
+                        f"under {storage()}, and that needs your agreement. Run `ultimateharness login copilot` "
+                        "and agree, or use a supported environment token; see docs/copilot.md.")
                 decision = answered = True
             elif kind == "device-code":
                 if str(data.get("verificationUri") or "").rstrip("/") != "https://github.com/login/device":
@@ -330,13 +330,14 @@ async def login(client: Any, sdk: Any, internal: Any, emit: Callable[[dict], Any
                 emit({"login": {"url": data["verificationUri"], "code": data["userCode"]}})
             elif kind != "awaiting":
                 if kind == "error":
-                    raise CopilotError("GitHub authorization failed or expired. Run `freehand login copilot` again.")
+                    raise CopilotError("GitHub authorization failed or expired. "
+                                       "Run `ultimateharness login copilot` again.")
                 if outcome == "declined":
                     raise CopilotError("The GitHub sign-in was declined; nothing was saved.")
                 if outcome == "needs-account-selection":
-                    raise CopilotError("Copilot found several GitHub accounts and Freehand cannot choose between "
-                                       "them. Use a supported environment token instead; see docs/copilot.md.")
-                raise CopilotError("Copilot sign-in stopped at a step Freehand cannot answer. Use a supported "
+                    raise CopilotError("Copilot found several GitHub accounts and UltimateHarness cannot choose "
+                                       "between them. Use a supported environment token instead; see docs/copilot.md.")
+                raise CopilotError("Copilot sign-in stopped at a step UltimateHarness cannot answer. Use a supported "
                                    "environment token instead; see docs/copilot.md.")
             try:
                 step = await api._advance(sdk.AccountDeviceCodeLoginAdvanceRequest(flow_id=flow.flow_id,
@@ -346,7 +347,7 @@ async def login(client: Any, sdk: Any, internal: Any, emit: Callable[[dict], Any
                 # only selects the message here; it is never shown, because it may carry service details.
                 if decision is None and "expired" in str(exc).lower():
                     raise CopilotError("The GitHub device code expired before it was authorized. "
-                                       "Run `freehand login copilot` again.") from None
+                                       "Run `ultimateharness login copilot` again.") from None
                 raise
     finally:
         if flow:
@@ -380,7 +381,8 @@ async def serve(emit: Callable[[dict], Any]) -> None:
                 else:
                     info = await status(client)
                     if not info["authenticated"]:
-                        raise CopilotError("Not signed in with GitHub Copilot. Run `freehand login copilot`.", 401)
+                        raise CopilotError("Not signed in with GitHub Copilot. "
+                                           "Run `ultimateharness login copilot`.", 401)
                     if operation == "models":
                         result = {"status": info, "models": [{"slug": m.id, "name": m.name}
                                                              for m in await client.list_models()]}

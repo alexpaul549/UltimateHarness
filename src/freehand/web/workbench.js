@@ -1472,8 +1472,8 @@
           // Vertex AI: Google's own tools keep the sign-in; there is no key to paste here
           if (p.config.auth === "google") return sub(tr("Google Cloud sign-in", "Google Cloud 登录"),
             p.credential?.ready ? tr("Found on this computer.", "已在本机找到。")
-              : tr("Run `gcloud auth application-default login`, and install freehand-ai[vertex].",
-                "请运行 `gcloud auth application-default login`，并安装 freehand-ai[vertex]。"));
+              : tr("Run `gcloud auth application-default login`, and install the Vertex AI integration dependencies.",
+                "请运行 `gcloud auth application-default login`，并安装 Vertex AI 集成依赖。"));
           const box = textBox("", "password", tr("Paste your API key", "粘贴 API 密钥"));
           box.autocomplete = "new-password";
           box.setAttribute("aria-label", "API key");
@@ -1873,8 +1873,8 @@
         };
         if (preset.id === "copilot") {
           const ready = data.items.some((p) => p.config.provider === "copilot" && p.credential?.ready);
-          nodes.push(actions(tr("Authorize with a GitHub device code. Requires freehand-ai[copilot].",
-            "通过 GitHub 设备码授权。需要安装 freehand-ai[copilot]。"),
+          nodes.push(actions(tr("Authorize with a GitHub device code. Requires the optional Copilot integration.",
+            "通过 GitHub 设备码授权。需要启用可选的 Copilot 集成。"),
           button(ready ? tr("Add", "添加") : tr("Sign in with GitHub", "使用 GitHub 登录"),
             () => ready ? create() : signIn(create, "copilot"), "ink")));
         } else if (preset.id === "chatgpt") {
@@ -2675,7 +2675,7 @@
       }), button(tr("Export current draft", "导出当前草稿"), () => {
         const blob = new Blob([JSON.stringify({ text: input.value, files: view.files, images: view.images },
           null, 2)], { type: "application/json" });
-        const link = el("a"); link.href = URL.createObjectURL(blob); link.download = "freehand-draft.json";
+        const link = el("a"); link.href = URL.createObjectURL(blob); link.download = "ultimateharness-draft.json";
         link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
       })));
       if (desktop?.restartService) help.push(card(tr("Restart the service", "重启服务"), tr("Running turns stop a "

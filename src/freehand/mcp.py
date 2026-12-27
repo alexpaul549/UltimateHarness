@@ -1,10 +1,11 @@
-"""MCP servers, reached from the command line: `freehand mcp tools <server>`, `freehand mcp call <server> <tool>`.
+"""MCP servers, reached from the command line: `ultimateharness mcp tools <server>`,
+`ultimateharness mcp call <server> <tool>`.
 
-Freehand gives the model one tool, bash, and that does not change here. A session whose person has set up MCP
+UltimateHarness gives the model one tool, bash, and that does not change here. A session whose person has set up MCP
 servers is told their names and these two commands in its first message; the model lists a server's tools when it
 wants them and calls one like any other command. No tool schema is in the context until the model asks for it.
 
-Servers are named under "mcp_servers" in ~/.freehand/config.json:
+Servers are named under "mcp_servers" in ~/.ultimateharness/config.json:
 
     {"mcp_servers": {"files": {"command": "npx", "args": ["-y", "some-mcp-server"], "env": {"TOKEN": "${MY_TOKEN}"}},
                      "docs":  {"url": "https://example.com/mcp", "headers": {"Authorization": "Bearer ${DOCS_TOKEN}"}}}}
@@ -174,7 +175,7 @@ class Http:
         self.name, self.spec = name, spec
         value = str if spec.get("_literal") else expand
         self.headers = {str(k): value(v) for k, v in (spec.get("headers") or {}).items()}
-        # A header of the person's own wins; otherwise the token from `freehand mcp login` is used and renewed.
+        # A header of the person's own wins; otherwise the token from `ultimateharness mcp login` is used and renewed.
         self.oauth = bool(name) and not any(k.lower() == "authorization" for k in self.headers)
         self.sent: str | None = None                 # the OAuth token the last message went with
         self.session: str | None = None
@@ -198,7 +199,8 @@ class Http:
                 raise McpError(f"{exc}\nSigning in failed: {oauth_exc}", 401) from None
             if token:
                 return self._post(message)
-            raise McpError(f"{exc}\nThe server asks for a sign-in; run `freehand mcp login {self.name}`.",
+            raise McpError(f"{exc}\nThe server asks for a sign-in; "
+                           f"run `ultimateharness mcp login {self.name}`.",
                            401) from None
 
     def _post(self, message: dict[str, Any]) -> None:

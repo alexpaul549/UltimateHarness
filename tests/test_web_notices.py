@@ -15,6 +15,86 @@ chrome_page = e2e.chrome_page
 client = wb.client
 
 
+def test_bare_root_opens_authenticated_session_and_restores_its_draft(client, chrome_page):
+    sid = wb.create(client)
+    address = f"{client.base}/#{sid}"
+    chrome_page.navigate(address)
+    chrome_page.wait_for(f"view.session === {json.dumps(sid)} && Boolean(view.state) && Boolean(view.overview)")
+    assert chrome_page.eval("$('notice').hidden && !new URLSearchParams(location.search).has('token')")
+
+    chrome_page.eval("setInput('Draft restored from bare root'); keepDraft(); saveDrafts()")
+    assert chrome_page.eval("freehandStorage.flush()")
+    chrome_page.navigate(address)
+    chrome_page.wait_for(f"view.session === {json.dumps(sid)} && input.value === 'Draft restored from bare root'")
+    assert chrome_page.eval("$('notice').hidden && view.session === view.state.id")
+    assert not chrome_page.exceptions
+
+
+def test_sidebar_text_and_centered_horse_logo_render_in_both_themes(client, chrome_page):
+    sid = wb.create(client)
+    start(chrome_page, client, sid)
+    chrome_page.eval("applyTheme('light')")
+    chrome_page.wait_for("document.querySelector('.welcome-mark')?.complete && "
+                         "new URL(document.querySelector('.welcome-mark').src).pathname === "
+                         "'/ultimateharness-logo.png'")
+    light = chrome_page.eval("""(() => {
+      const image = document.querySelector('.welcome-mark');
+      const rect = image.getBoundingClientRect();
+      const sidebar = document.querySelector('#side .brand');
+      const wordmark = sidebar.querySelector('.logo-wordmark');
+      const range = document.createRange();
+      range.selectNodeContents(wordmark);
+      const wordRects = [...range.getClientRects()];
+      const collapse = document.querySelector('#hide-side').getBoundingClientRect();
+      const wordStyle = getComputedStyle(wordmark);
+      return {shown: getComputedStyle(image).display !== 'none', width: rect.width, height: rect.height,
+        widthNatural: image.naturalWidth, background: getComputedStyle(image).backgroundColor,
+        src: new URL(image.src).pathname, sidebarText: sidebar.textContent.trim(),
+        sidebarImages: sidebar.querySelectorAll('img').length, inWelcome: Boolean(image.closest('#log .welcome')),
+        fontFamily: wordStyle.fontFamily, fontSize: wordStyle.fontSize, fontWeight: wordStyle.fontWeight,
+        color: wordStyle.color, lines: wordRects.length, textRight: wordRects[0]?.right,
+        collapseLeft: collapse.left, favicon: new URL(document.querySelector('#app-favicon').href).pathname,
+        faviconType: document.querySelector('#app-favicon').type};
+    })()""")
+    assert light["shown"] and light["src"] == "/ultimateharness-logo.png" and light["inWelcome"]
+    assert light["widthNatural"] == 1664 and light["width"] == 217
+    assert abs(light["height"] / light["width"] - 1360 / 1664) < 0.01
+    assert light["background"] == "rgba(0, 0, 0, 0)"
+    assert light["sidebarText"] == "UltimateHarness" and light["sidebarImages"] == 0
+    assert light["fontFamily"].endswith("serif")
+    assert light["fontSize"] == "20px" and light["fontWeight"] == "700"
+    assert light["color"] == "rgb(37, 37, 31)" and light["lines"] == 1
+    assert light["textRight"] + 4 <= light["collapseLeft"]
+    assert light["favicon"] == "/ultimate-favicon.svg" and light["faviconType"] == "image/svg+xml"
+
+    chrome_page.eval("applyTheme('dark')")
+    chrome_page.wait_for("document.querySelector('.welcome-mark')?.complete && "
+                         "new URL(document.querySelector('.welcome-mark').src).pathname === "
+                         "'/ultimateharness-logo-dark.png'")
+    dark = chrome_page.eval("""(() => {
+      const image = document.querySelector('.welcome-mark');
+      const rect = image.getBoundingClientRect();
+      const wordmark = document.querySelector('#side .logo-wordmark');
+      return {shown: getComputedStyle(image).display !== 'none', width: rect.width, height: rect.height,
+        widthNatural: image.naturalWidth, background: getComputedStyle(image).backgroundColor,
+        radius: getComputedStyle(image).borderRadius, src: new URL(image.src).pathname,
+        favicon: new URL(document.querySelector('#app-favicon').href).pathname,
+        faviconType: document.querySelector('#app-favicon').type,
+        wordmarkColor: getComputedStyle(wordmark).color};
+    })()""")
+    assert dark["shown"] and dark["width"] == 217
+    assert dark["src"] == "/ultimateharness-logo-dark.png" and dark["widthNatural"] == 1664
+    assert dark["background"] == "rgba(0, 0, 0, 0)" and dark["radius"] != "0px"
+    assert dark["favicon"] == "/ultimateharness-logo-dark.png" and dark["faviconType"] == "image/png"
+    assert dark["wordmarkColor"] == "rgb(240, 238, 229)"
+    chrome_page.eval("applyTheme('light')")
+    chrome_page.wait_for("new URL(document.querySelector('.welcome-mark').src).pathname === "
+                         "'/ultimateharness-logo.png' && "
+                         "new URL(document.querySelector('#app-favicon').href).pathname === "
+                         "'/ultimate-favicon.svg'")
+    assert not chrome_page.exceptions
+
+
 @pytest.fixture()
 def stopped(client, chrome_page):
     sid = wb.create(client)
@@ -153,3 +233,23 @@ def test_failed_connection_probe_does_not_pretend_running_turn_is_idle(stopped):
     stopped.eval("held[0].reject(Object.assign(new Error('Connection interrupted'), {code:'gone'}))")
     stopped.wait_for("!$('notice').hidden")
     assert stopped.eval("view.state.busy && view.state.stopping")
+
+
+def test_stale_warning_requires_a_replaced_server_instance(client, chrome_page):
+    sid = wb.create(client)
+    start(chrome_page, client, sid)
+    chrome_page.eval("setInput('Keep this draft'); keepDraft()")
+    chrome_page.eval("window.freehandAuthHeaders = () => ({Authorization:'Bearer invalid'}); "
+                     "loadOverview().catch(error => notice(error.message))")
+    chrome_page.wait_for("!$('notice').hidden")
+    assert "server that has since restarted" not in chrome_page.eval("$('notice').textContent")
+    assert chrome_page.eval("input.value") == "Keep this draft"
+    assert chrome_page.eval("view.session") == sid
+
+    chrome_page.eval("notice(''); window.freehandAuthHeaders = () => "
+                     f"({{Authorization:'Bearer {client.hub.token}'}})")
+    client.hub.instance_id = "replaced-server-instance"
+    chrome_page.eval("loadOverview().catch(error => notice(error.message))")
+    chrome_page.wait_for("$('notice').textContent.includes('server that has since restarted')")
+    assert chrome_page.eval("input.value") == "Keep this draft"
+    assert chrome_page.eval("view.session") == sid

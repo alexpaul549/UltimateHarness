@@ -308,9 +308,50 @@ def test_settings_reads_as_a_preferences_window_of_grouped_rows(page):
     page.wait_for("document.querySelector('#dialog .about-hero')?.textContent.startsWith('UltimateHarness ')")
     about = page.eval("document.querySelector('#dialog .pane').textContent")
     assert "Settings" in about and "Conversations" in about and "Freehand" not in about
-    assert page.eval("$('about').textContent") == ""
+    assert page.eval("$('side').querySelector('.side-foot').innerText.trim()") == "Settings"
     page.eval("document.querySelector('#dialog .settings-close').click()")
     assert not page.eval("dialog.open")
+
+
+def test_about_displays_the_horse_logo_without_cropping_in_both_themes(page):
+    page.eval("document.documentElement.dataset.theme = 'light'; view.overview.ready = true; "
+              "void openSettings('about')")
+    page.wait_for("document.querySelector('#dialog .about-mark')?.complete && "
+                  "document.querySelector('#dialog .about-mark').naturalWidth === 1664")
+    about = page.eval("""(() => {
+      const hero = document.querySelector('#dialog .about-hero');
+      const image = hero.querySelector('.about-mark');
+      return {title: hero.querySelector('b').textContent, description: hero.querySelector('span').textContent,
+        width: image.getBoundingClientRect().width, height: image.getBoundingClientRect().height,
+        naturalWidth: image.naturalWidth,
+        naturalHeight: image.naturalHeight, source: new URL(image.src).pathname,
+        fit: getComputedStyle(image).objectFit, background: getComputedStyle(image).backgroundColor};
+    })()""")
+    assert about["title"].startswith("UltimateHarness ")
+    assert about["description"] == "One loop, one bash tool, and a transcript the model edits itself."
+    assert about["source"] == "/ultimateharness-logo.png"
+    assert about["naturalWidth"] == 1664 and about["naturalHeight"] == 1360
+    assert about["width"] == 72 and about["fit"] == "contain"
+    assert abs(about["height"] / about["width"] - 1360 / 1664) < 0.01
+    assert about["background"] == "rgba(0, 0, 0, 0)"
+
+    page.eval("applyTheme('dark')")
+    page.wait_for("document.querySelector('#dialog .about-mark')?.complete && "
+                  "new URL(document.querySelector('#dialog .about-mark').src).pathname === "
+                  "'/ultimateharness-logo-dark.png'")
+    dark = page.eval("""(() => {
+      const image = document.querySelector('#dialog .about-mark');
+      return {width: image.getBoundingClientRect().width, fit: getComputedStyle(image).objectFit,
+        source: new URL(image.src).pathname, naturalWidth: image.naturalWidth,
+        background: getComputedStyle(image).backgroundColor};
+    })()""")
+    assert dark["width"] == 72 and dark["fit"] == "contain"
+    assert dark["source"] == "/ultimateharness-logo-dark.png" and dark["naturalWidth"] == 1664
+    assert dark["background"] == "rgba(0, 0, 0, 0)"
+    page.eval("applyTheme('light')")
+    page.wait_for("new URL(document.querySelector('#dialog .about-mark').src).pathname === "
+                  "'/ultimateharness-logo.png'")
+    assert not page.exceptions
 
 
 def test_the_side_panel_has_its_tabs_in_its_header_and_never_opens_on_an_empty_preview(page):
@@ -496,6 +537,33 @@ def test_the_button_that_deletes_can_be_read_on_either_theme(page):
             assert page.eval(contrast) >= 4.5, theme
     finally:
         page.eval("dialog.close(); applyTheme('system')")
+
+
+def test_sidebar_theme_toggle_is_the_only_footer_control_and_persists(page):
+    page.eval("applyTheme('light')")
+    footer = page.eval("""(() => {
+      const node = document.querySelector('#side .side-foot');
+      const button = node.querySelector('#theme-toggle');
+      const bounds = button.getBoundingClientRect();
+      const settings = node.querySelector('#settings').getBoundingClientRect();
+      return {text: node.innerText.trim(), children: [...node.children].map(child => child.id),
+        label: button.getAttribute('aria-label'), pressed: button.getAttribute('aria-pressed'),
+        icon: button.querySelectorAll('svg').length, rightOfSettings: bounds.left > settings.right};
+    })()""")
+    assert footer["text"] == "Settings"
+    assert footer["children"] == ["settings", "theme-toggle"]
+    assert footer["label"] == "Switch to dark mode" and footer["pressed"] == "false"
+    assert footer["icon"] == 1 and footer["rightOfSettings"]
+    assert page.eval("document.querySelector('#side #service, #side #service-wrap')") is None
+
+    ui.click(page, "#theme-toggle")
+    page.wait_for("document.documentElement.dataset.theme === 'dark'")
+    assert page.eval("api('/api/state').then(s => s.theme)") == "dark"
+    assert page.eval("$('theme-toggle').getAttribute('aria-pressed') === 'true' && "
+                     "$('theme-toggle').getAttribute('aria-label') === 'Switch to light mode'")
+    ui.click(page, "#theme-toggle")
+    page.wait_for("document.documentElement.dataset.theme === 'light'")
+    assert page.eval("api('/api/state').then(s => s.theme)") == "light"
 
 
 def test_the_window_edges_are_not_drag_regions_under_an_open_dialog_or_menu(page):

@@ -50,7 +50,7 @@ KEY_SERVICES = {
 GOOGLE_SERVICES = {"vertex": ("Google Vertex AI", providers.CHAT),
                    "vertex-claude": ("Vertex AI Claude", providers.ANTHROPIC)}
 UNTRUSTED_HEADLESS = ("This folder is not trusted, so its AGENTS.md and project skills are left out. To load them, "
-                      "run `freehand` here once and trust the folder.")
+                      "run `ultimateharness` here once and trust the folder.")
 CHECK_TASK = ("This is a connectivity check of the Freehand harness. Call the bash tool with command "
               "'echo freehand-check && cat check_token.txt' right now, then reply with its output.")
 
@@ -205,7 +205,8 @@ def login_key(args: argparse.Namespace, label: str, provider: str | None, name: 
         flags = f"--provider {provider}" + (
             f" --api-base {extra['api_base']} --api-key-env {name}" if extra.get("api_base") else "") + (
             f" --model {extra['model']}" if preset.get("deployment") else "")
-        print(f"Use it with `freehand {flags}`, or make it the default: `freehand login {args.service} --default`.")
+        print(f"Use it with `ultimateharness {flags}`, or make it the default: "
+              f"`ultimateharness login {args.service} --default`.")
     return 0
 
 
@@ -260,7 +261,7 @@ def login_copilot(args: argparse.Namespace) -> int:
         from freehand import session
         session.set_default_provider(providers.COPILOT)
     else:
-        print("Use `freehand --provider copilot`, or sign in with --default for new sessions.")
+        print("Use `ultimateharness --provider copilot`, or sign in with --default for new sessions.")
     return 0
 
 
@@ -284,12 +285,12 @@ def cmd_login(args: argparse.Namespace) -> int:
         return 1
     print(f"Signed in with ChatGPT as {acct.get('email') or acct['subject']}.")
     if not acct.get("plan_usage"):
-        print("Plan usage was not granted, so Freehand cannot use your ChatGPT plan with this sign-in. Run "
-              "`freehand login` again and allow it, or use your own API key (`freehand login openai`).")
+        print("Plan usage was not granted, so UltimateHarness cannot use your ChatGPT plan with this sign-in. Run "
+              "`ultimateharness login` again and allow it, or use your own API key (`ultimateharness login openai`).")
         return 1
     if first:
         print("\nYou're using your ChatGPT plan\n"
-              "Freehand's requests count toward your ChatGPT plan usage. You can cap Freehand's weekly share or check "
+              "UltimateHarness requests count toward your ChatGPT plan usage. You can cap its weekly share or check "
               f"your usage at {auth.USAGE_URL}\n")
     print(plan_line())
     if args.default:
@@ -323,8 +324,8 @@ def cmd_logout(args: argparse.Namespace) -> int:
     if auth.logout(store):
         print("Signed out; the refresh token was revoked.")
     else:
-        print("Signed out locally, but revocation could not be confirmed. To be sure, disconnect Freehand in ChatGPT "
-              "Settings > Security and login > Sign in with ChatGPT.")
+        print("Signed out locally, but revocation could not be confirmed. To be sure, disconnect "
+              "UltimateHarness in ChatGPT Settings > Security and login > Sign in with ChatGPT.")
     return 0
 
 
@@ -341,18 +342,18 @@ def cmd_status(args: argparse.Namespace) -> int:
         if acct.get("plan_usage"):
             print(plan_line())
         else:
-            print("Plan usage is not enabled for this sign-in; run `freehand login` again and allow it.")
+            print("Plan usage is not enabled for this sign-in; run `ultimateharness login` again and allow it.")
         left = float(acct.get("expires_at") or 0) - time.time()
         print(f"Access token: {'valid for %d min' % (left // 60) if left > 0 else 'expired'} (refreshed automatically)")
     else:
-        print("Not signed in with ChatGPT (`freehand login`).")
+        print("Not signed in with ChatGPT (`ultimateharness login`).")
     saved = store.api_keys()
     names = sorted({v[2] for v in KEY_SERVICES.values()} | set(saved))
     found = [(n, "environment" if os.environ.get(n) else "saved") for n in names if os.environ.get(n) or n in saved]
     for name, where in found:
         print(f"API key {name}: {where}")
     if not found:
-        print("No API keys (`freehand login openai`, `freehand login anthropic`, or the environment).")
+        print("No API keys (`ultimateharness login openai`, `ultimateharness login anthropic`, or the environment).")
     from freehand.runtime import copilot
     copilot_ready = copilot.ready()
     if copilot_ready:
@@ -474,7 +475,7 @@ def cmd_check(args: argparse.Namespace) -> int:
                    and bool(acct and acct.get("refresh_token")) and not overrides.get("api_key_env"))
     if use_chatgpt:
         assert acct is not None
-        print(f"Freehand {__version__} check: Sign in with ChatGPT as {acct.get('email') or acct['subject']}")
+        print(f"UltimateHarness {__version__} check: Sign in with ChatGPT as {acct.get('email') or acct['subject']}")
         print(f"  {plan_line()}")
         print("  This sends a few small requests on your ChatGPT plan.")
         try:
@@ -501,7 +502,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         except auth.NeedLogin as exc:
             print(exc, file=sys.stderr)
             return 1
-        print(f"Freehand {__version__} check: {prov_name} at {base}")
+        print(f"UltimateHarness {__version__} check: {prov_name} at {base}")
         slugs = []
         try:
             if prov_name == providers.COPILOT:
@@ -599,7 +600,7 @@ def ask_trust(cwd: Path) -> bool | None:
             ("No", "its AGENTS.md and project skills are left out")]
     pick = startup_select("Do you trust the files in this folder?", rows, filterable=False,
                           subtitle=f"{session.project_key(cwd)}\n Either way, commands run with your permissions: "
-                                   "Freehand has no sandbox. Use a container for code you do not trust.")
+                                   "UltimateHarness has no sandbox. Use a container for code you do not trust.")
     if pick is None:
         return None
     session.set_trust(cwd, pick == 0)
@@ -630,7 +631,7 @@ def run_print(task: str, cwd: Path, overrides: dict[str, Any], as_json: bool = F
     if resume:
         matches = session.matching_sessions(resume)
         if len(matches) != 1:
-            return startup_error(f"No single session matches {resume!r} (see `freehand sessions --all`).",
+            return startup_error(f"No single session matches {resume!r} (see `ultimateharness sessions --all`).",
                                  "session_not_unique" if matches else "session_not_found", as_json)
         d = matches[0]
     elif cont or resume is not None:
@@ -734,7 +735,8 @@ def pick_session(cwd: Path, wanted: str | None, latest: bool) -> Path | None:
 
 def run_interactive(cwd: Path, args: argparse.Namespace, overrides: dict[str, Any]) -> int:
     if not sys.stdin.isatty():
-        print("The interactive session needs a terminal; use `freehand -p \"<task>\"` for scripts.", file=sys.stderr)
+        print("The interactive session needs a terminal; use `ultimateharness -p \"<task>\"` for scripts.",
+              file=sys.stderr)
         return 2
     from freehand import session, ui
     d = pick_session(cwd, args.resume or None, args.cont) if (args.cont or args.resume is not None) else None
@@ -768,7 +770,7 @@ def cmd_sessions(args: argparse.Namespace) -> int:
     if args.action in ("rm", "export"):
         d = session.find(args.id) if args.id else None
         if d is None:
-            print(f"No single session matches {args.id!r} (see `freehand sessions`).", file=sys.stderr)
+            print(f"No single session matches {args.id!r} (see `ultimateharness sessions`).", file=sys.stderr)
             return 1
         if args.action == "export":
             from freehand import export
@@ -825,12 +827,13 @@ def cmd_trace(args: argparse.Namespace) -> int:
         here = session.for_cwd(Path.cwd(), interactive_only=False)
         d = Path(here[0]["path"]) if here else None
     if d is None:
-        print(f"No single session matches {args.id!r} (see `freehand sessions`)." if args.id
+        print(f"No single session matches {args.id!r} (see `ultimateharness sessions`)." if args.id
               else "No session here yet (pass a session ID).", file=sys.stderr)
         return 1
     r = calltrace.Reader(calltrace.trace_dir(d))
     if not r.requests:
-        print(f"{d.name} has no call trace: sessions record one from this version of Freehand on.", file=sys.stderr)
+        print(f"{d.name} has no call trace: sessions record one from this version of UltimateHarness on.",
+              file=sys.stderr)
         return 1
     if args.request is not None:
         if args.request not in r.requests:
@@ -867,7 +870,7 @@ def cmd_trace(args: argparse.Namespace) -> int:
         what = (f"ok · {u.get('input_tokens', 0):,} in, {u.get('output_tokens', 0):,} out" if o.get("ok")
                 else f"failed: {o.get('status') or o.get('error_type') or 'no answer'}" if o else "no outcome (cut short)")
         print(f"{n:>4}  {rec['turn']:>4}  {rec['items']:>5}  {len(rec['add']):>4}  {what}")
-    print("freehand trace ID --request N prints a request exactly as sent; --verify checks them all.")
+    print("ultimateharness trace ID --request N prints a request exactly as sent; --verify checks them all.")
     return 0
 
 
@@ -912,8 +915,8 @@ def cmd_mcp(args: argparse.Namespace) -> int:
                 tag += " (signed in)"
             print(f"{name}  {label}{tag}")
         if not known:
-            print("No MCP servers. Add one with `freehand mcp add NAME -- COMMAND [ARGS...]` or "
-                  "`freehand mcp add NAME --url URL`.")
+            print("No MCP servers. Add one with `ultimateharness mcp add NAME -- COMMAND [ARGS...]` or "
+                  "`ultimateharness mcp add NAME --url URL`.")
         return 0
     if action == "add":
         pairs = {}
@@ -934,7 +937,7 @@ def cmd_mcp(args: argparse.Namespace) -> int:
                  **({"persistent": True} if getattr(args, "persistent", False) else {})})
         session.save_setting("mcp_servers", {**raw, args.server: spec})
         print(f"Added {args.server}: {mcp.describe(spec)}\nNew sessions are told about it; "
-              f"`freehand mcp tools {args.server}` checks that it answers.")
+              f"`ultimateharness mcp tools {args.server}` checks that it answers.")
         return 0
     if action == "remove":
         if args.server not in raw:
@@ -950,7 +953,7 @@ def cmd_mcp(args: argparse.Namespace) -> int:
     spec = known.get(args.server)
     if spec is None:
         print(f"No MCP server is called {args.server!r}" + (f"; there are: {', '.join(known)}." if known else
-              "; none is set up (`freehand mcp add`)."), file=sys.stderr)
+              "; none is set up (`ultimateharness mcp add`)."), file=sys.stderr)
         return 2
     if action == "_daemon":
         return mcp.serve_daemon(args.server, spec)
@@ -969,7 +972,7 @@ def cmd_mcp(args: argparse.Namespace) -> int:
             print(f"{args.server}: {exc}", file=sys.stderr)
             return 1
         left = ("; it is renewed by itself" if done["refreshable"] else "; sign in again when it stops working")
-        print(f"Signed in to {args.server}{left}.\n`freehand mcp tools {args.server}` checks that it answers.")
+        print(f"Signed in to {args.server}{left}.\n`ultimateharness mcp tools {args.server}` checks that it answers.")
         return 0
     try:
         if action == "call":
@@ -1039,7 +1042,7 @@ def cmd_web(args: argparse.Namespace) -> int:
     if args.json:                                    # one line for the program that started us
         print(json.dumps({"url": url, "version": __version__}), flush=True)
     else:
-        print(f"Freehand {__version__} is at {url}\n"
+        print(f"UltimateHarness {__version__} is at {url}\n"
               "It answers this machine only, and only someone with this address. Ctrl-C stops it.", flush=True)
         if not args.no_open:
             import webbrowser
@@ -1112,7 +1115,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         mark = "✓" if passed is True else "!" if passed is None else "✗"
         print(f"  {mark} {label:<16} {detail}")
 
-    print(f"Freehand {__version__} doctor ({sys.platform}, Python {sys.version.split()[0]})")
+    print(f"UltimateHarness {__version__} doctor ({sys.platform}, Python {sys.version.split()[0]})")
     # 1. Git (needed for /undo snapshots and @file indexing)
     git_bin = shutil.which("git")
     if git_bin:
@@ -1128,7 +1131,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     cfg = session.new_config(Path.cwd(), interactive=True)
     prob = session.credentials_problem(cfg)
     row(prob is None, "credentials",
-        "configured" if prob is None else "not configured — run `freehand login` or set an API key")
+        "configured" if prob is None else "not configured — run `ultimateharness login` or set an API key")
     home = auth.home()
     for fname in ("auth.json", "web.json"):
         fp = home / fname
@@ -1144,17 +1147,18 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     clip = ("osascript" if sys.platform == "darwin" else "powershell" if sys.platform == "win32"
             else shutil.which("wl-paste") or shutil.which("xclip") or "none")
     row(True, "tools", f"editor={editor}, clipboard={clip}, node={'yes' if shutil.which('node') else 'no'}")
-    # 5. Disk usage under ~/.freehand
+    # 5. Disk usage under ~/.ultimateharness
     sizes = {name: _dir_bytes(home / name) for name in ("sessions", "trace", "snapshots", "trash", "web.log")}
     total = sum(sizes.values())
     parts = ", ".join(f"{k} {_fmt_bytes(v)}" for k, v in sizes.items() if v)
     detail = f"{_fmt_bytes(total)} ({parts})" if parts else "0 B (empty)"
-    row(None if total > 1_000_000_000 else True, "disk", detail + (" — run `freehand gc`" if total > 1e9 else ""))
+    row(None if total > 1_000_000_000 else True, "disk",
+        detail + (" — run `ultimateharness gc`" if total > 1e9 else ""))
     return 0 if ok else 1
 
 
 def cmd_gc(args: argparse.Namespace) -> int:
-    """Reclaim disk space under ~/.freehand (old trash, orphan traces, stale snapshots, rotated logs, old outputs)."""
+    """Reclaim disk space under ~/.ultimateharness (old trash, orphan traces, stale snapshots, rotated logs)."""
     from freehand import session
     home = auth.home()
     cutoff = time.time() - max(0.0, float(args.days)) * 86400.0
@@ -1163,7 +1167,7 @@ def cmd_gc(args: argparse.Namespace) -> int:
     actions: list[str] = []
 
     def remove(path: Path, label: str) -> None:
-        """Remove *path*, which must be inside Freehand's home through real folders only: a link on the way (a
+        """Remove *path*, which must be inside UltimateHarness's home through real folders only: a link on the way (a
         session's log/ pointing elsewhere, say) is never followed, and a link itself is removed, not its target."""
         nonlocal freed
         try:
@@ -1229,7 +1233,7 @@ def cmd_gc(args: argparse.Namespace) -> int:
     if snaps.is_dir() and not osutil.is_link(snaps):
         for repo in sorted(snaps.iterdir()):
             if osutil.is_link(repo) or not repo.is_dir():
-                continue                             # a snapshot repository is a real folder Freehand made
+                continue                             # a snapshot repository is a real folder UltimateHarness made
             wf = repo / "workdir"
             if wf.is_file() and not osutil.is_link(wf):
                 target = Path(wf.read_text(encoding="utf-8", errors="replace").strip())
@@ -1255,7 +1259,7 @@ def cmd_gc(args: argparse.Namespace) -> int:
 def cmd_stats(args: argparse.Namespace) -> int:
     from freehand import stats
     by = stats.collect(args.days)
-    print(f"Token use in the last {args.days:g} days (Freehand sessions; Codex and Claude Code from their local logs)")
+    print(f"Token use in the last {args.days:g} days (UltimateHarness sessions; Codex and Claude Code from local logs)")
     for line in stats.report(by, args.by_model):
         print(line)
     if not by:
@@ -1277,12 +1281,13 @@ def update_command(prefix: Path, package_file: Path) -> list[str] | None:
 
 def cmd_update(args: argparse.Namespace) -> int:
     if sys.platform == "win32" and getattr(sys, "frozen", False):
-        print("This CLI ships with Freehand Desktop. Check for updates in Desktop, or rebuild a local build.")
+        print("This CLI ships with UltimateHarness Desktop. Check for updates in Desktop, or rebuild a local build.")
         return 0
     import freehand
     cmd = update_command(Path(sys.prefix), Path(freehand.__file__))
     if cmd is None:
-        print(f"Freehand {__version__} runs from a source checkout at {Path(freehand.__file__).resolve().parents[2]}; "
+        print(f"UltimateHarness {__version__} runs from a source checkout at "
+              f"{Path(freehand.__file__).resolve().parents[2]}; "
               "update it with git pull.")
         return 0
     if sys.platform == "win32":
@@ -1291,7 +1296,8 @@ def cmd_update(args: argparse.Namespace) -> int:
         with contextlib.suppress(metadata.PackageNotFoundError, OSError, ValueError):
             origin = json.loads(metadata.distribution(DIST).read_text("direct_url.json") or "{}")
             if isinstance(origin, dict) and "dir_info" in origin:
-                print(r"Close running Freehand sessions, update your checkout and rerun .\install.ps1 in PowerShell.")
+                print(r"Close running UltimateHarness sessions, update your checkout and "
+                      r"rerun .\install.ps1 in PowerShell.")
                 return 0
         # Windows locks the running launcher. Let PowerShell replace it after this process exits.
         if cmd[0] == sys.executable:
@@ -1299,18 +1305,20 @@ def cmd_update(args: argparse.Namespace) -> int:
             command = f"& '{python}' -m pip install --upgrade {DIST}"
         else:
             command = " ".join(cmd)
-        print(f"Close running Freehand sessions, then run in PowerShell:\n  {command}")
+        print(f"Close running UltimateHarness sessions, then run in PowerShell:\n  {command}")
         return 0
     if not shutil.which(cmd[0]) and not Path(cmd[0]).is_absolute():
-        print(f"Freehand was installed with {cmd[0]}, which is not on PATH. Run: {' '.join(cmd)}", file=sys.stderr)
+        print(f"UltimateHarness was installed with {cmd[0]}, which is not on PATH. Run: {' '.join(cmd)}",
+              file=sys.stderr)
         return 1
-    print(f"Freehand {__version__}: {' '.join(cmd)}")
+    print(f"UltimateHarness {__version__}: {' '.join(cmd)}")
     return subprocess.call(cmd)
 
 
 # Git Bash's own window (mintty) hands a program pipes rather than a console, and the interface needs a console.
-NO_CONSOLE = ("This terminal is not a Windows console, so the interactive interface cannot draw in it. Start freehand "
-              "from Windows Terminal or PowerShell, or in Git Bash's window with `winpty freehand`.")
+NO_CONSOLE = ("This terminal is not a Windows console, so the interactive interface cannot draw in it. "
+              "Start ultimateharness from Windows Terminal or PowerShell, "
+              "or in Git Bash's window with `winpty ultimateharness`.")
 
 
 def utf8_when_redirected() -> None:
@@ -1333,17 +1341,18 @@ def windows_problem(command: str | None) -> str | None:
     """Why this command cannot run on Windows as it is, or None. A session's commands run in Git Bash, so starting one
     without it would leave the model with a tool that only fails; the commands that start none still work."""
     if command == "acp":
-        return ("`freehand acp` is not available on native Windows yet: it needs Unix sockets. "
-                "Run it inside WSL2, or use `freehand` and `freehand web` here.")
+        return ("`ultimateharness acp` is not available on native Windows yet: it needs Unix sockets. "
+                "Run it inside WSL2, or use `ultimateharness` and `ultimateharness web` here.")
     if command in (None, "check") and osutil.find_bash() is None:
-        return f"Freehand runs the model's commands in Git Bash, and {osutil.NO_BASH}."
+        return f"UltimateHarness runs the model's commands in Git Bash, and {osutil.NO_BASH}."
     return None
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="freehand", description="An agent harness that leaves the decisions to the model. "
+    parser = argparse.ArgumentParser(prog="ultimateharness",
+                                      description="An agent harness that leaves the decisions to the model. "
                                      "Run without a command for an interactive session in the current directory.")
-    parser.add_argument("--version", action="version", version=f"freehand {__version__}")
+    parser.add_argument("--version", action="version", version=f"UltimateHarness {__version__}")
     parser.add_argument("-p", "--print", dest="task", metavar="TASK", help="run TASK without the interactive UI; "
                         "activity goes to stderr, the final summary to stdout. `-p -` reads TASK from standard input")
     parser.add_argument("--json", action="store_true", help="with -p: print one JSON event per line on stdout "
@@ -1383,7 +1392,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--port", type=int, default=auth.DEFAULT_PORT, help="local callback port (default 1455)")
     p.add_argument("--no-browser", action="store_true", help="print the sign-in link instead of opening a browser")
     p.add_argument("--allow-plaintext", action="store_true", help="copilot: agree, without being asked, that the "
-                   "GitHub sign-in is kept in a file under Freehand's home instead of the system keychain")
+                   "GitHub sign-in is kept in a file under UltimateHarness's home instead of the system keychain")
     p.set_defaults(func=cmd_login)
     p = sub.add_parser("logout", help="revoke and remove the ChatGPT sign-in, or remove a saved API key")
     p.add_argument("service", nargs="?", default="chatgpt", choices=["chatgpt", "copilot", *KEY_SERVICES])
@@ -1458,19 +1467,19 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--json", action="store_true", help="print the address as one JSON line and open nothing "
                    "(what the desktop app uses)")
     p.set_defaults(func=cmd_web)
-    p = sub.add_parser("stats", help="token use: Freehand, and Codex and Claude Code from their local logs")
+    p = sub.add_parser("stats", help="token use: UltimateHarness, and Codex and Claude Code from their local logs")
     p.add_argument("--days", type=float, default=7, help="period in days (default 7)")
     p.add_argument("--by-model", action="store_true", help="one row per tool and model")
     p.set_defaults(func=cmd_stats)
     sub.add_parser("doctor", help="offline environment and security self-check (no API calls)").set_defaults(
         func=cmd_doctor)
-    p = sub.add_parser("gc", help="reclaim disk space under ~/.freehand (old trash, orphan traces, snapshots)")
+    p = sub.add_parser("gc", help="reclaim disk space under ~/.ultimateharness (old trash, orphan traces, snapshots)")
     p.add_argument("--days", type=float, default=30,
                    help="clean trash and outputs older than this many days (default 30)")
     p.add_argument("--dry-run", action="store_true", help="show what would be removed without deleting anything")
     p.set_defaults(func=cmd_gc)
-    sub.add_parser("update", help="upgrade Freehand with the tool that installed it (uv, pipx or pip)").set_defaults(
-        func=cmd_update)
+    sub.add_parser("update", help="upgrade UltimateHarness with the tool that installed it (uv, pipx or pip)") \
+        .set_defaults(func=cmd_update)
     p = sub.add_parser("check", help="live check of a provider or sign-in with a tiny agent run")
     p.add_argument("service", nargs="?", choices=[*KEY_SERVICES], help="service preset (e.g. gemini, deepseek)")
     p.add_argument("--provider", default=argparse.SUPPRESS, choices=list(providers.PROVIDERS))

@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f8f6ef">
+<meta name="ultimateharness-server-instance" content="__ULTIMATEHARNESS_SERVER_INSTANCE__">
 <title>UltimateHarness</title>
 <script src="/auth.js"></script>
-<link rel="icon" type="image/svg+xml" href="ultimate-favicon.svg">
+<link id="app-favicon" rel="icon" type="image/svg+xml" href="ultimate-favicon.svg">
 <link rel="stylesheet" href="/app.css">
 <link rel="stylesheet" href="/workbench.css">
 <link rel="stylesheet" href="/panels.css">
@@ -19,10 +20,7 @@
   <aside id="side" aria-label="Sessions">
     <div class="drag"></div>
     <div class="brand">
-      <span class="logo">
-        <img class="on-light" src="ultimate-logo-light.svg" alt="UltimateHarness">
-        <img class="on-dark" src="ultimate-logo-dark.svg" alt="UltimateHarness">
-      </span>
+      <span class="logo-wordmark">UltimateHarness</span>
       <span class="brand-tools">
         <button id="hide-side" class="icon" type="button" aria-label="Hide the sidebar"></button>
       </span>
@@ -76,11 +74,7 @@
     </nav>
     <footer class="side-foot">
       <button id="settings" class="quiet" type="button"><span>Settings</span></button>
-      <span id="service-wrap" hidden>
-        <button id="service" class="quiet" type="button" aria-describedby="service-card"></button>
-        <span id="service-card" role="tooltip" hidden></span>
-      </span>
-      <span id="about"></span>
+      <button id="theme-toggle" class="icon" type="button" aria-label="Switch to dark mode" aria-pressed="false"></button>
     </footer>
   </aside>
 

@@ -73,8 +73,13 @@
 
 body { letter-spacing: .005em; }
 #side { padding: 18px 12px 12px; gap: 9px; }
-.brand { min-height: 38px; padding: 2px 7px 12px; }
-.logo img { width: 178px; height: 30px; object-fit: contain; object-position: left center; }
+.brand { min-height: 38px; padding: 2px 0 12px 8px; position: relative; }
+.logo-wordmark { display: block; width: calc(100% - 36px); flex: none; color: var(--ink); text-align: center;
+                 font-family: var(--serif); font-size: var(--text-2xl); font-weight: 700; line-height: 1.2;
+                 letter-spacing: -.015em; white-space: nowrap; }
+.brand-tools { position: absolute; top: 2px; right: 0; z-index: 1; }
+.welcome-mark { display: block; width: min(217px, 60vw); height: auto; margin: 0 auto 18px; object-fit: contain;
+                border-radius: var(--radius-xl); }
 .primary-nav { gap: 4px; margin-bottom: 14px; }
 .new, .nav-action { min-height: 38px; border-radius: 9px; }
 .new { background: var(--raised); box-shadow: 0 1px 3px rgba(42, 38, 29, .05); }
@@ -110,7 +115,6 @@ main { background: var(--bg); }
 .btn, .chip { border-radius: 8px; }
 dialog, .pop, .menu { border-radius: 12px; box-shadow: var(--shadow); }
 .welcome { padding-top: 30px; }
-.welcome-brand img { width: min(218px, 74vw); height: auto; }
 .welcome-title { font-family: var(--serif); font-weight: 600; }
 .setup-tile { border-radius: 10px; }
 

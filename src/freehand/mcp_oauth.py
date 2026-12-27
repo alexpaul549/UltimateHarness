@@ -1,8 +1,9 @@
 """OAuth for MCP servers reached over HTTP: the first call that gets a 401 signs in, and the token is renewed by itself.
 
 A server that wants OAuth answers 401 with `WWW-Authenticate: Bearer resource_metadata="..."`. The call that got it
-opens the person's browser (`freehand mcp login NAME` does the same on request; FREEHAND_MCP_AUTOLOGIN=0 leaves it to
-that command), and later calls use and renew the tokens without anyone being asked. The sign-in follows the
+opens the person's browser (`ultimateharness mcp login NAME` does the same on request;
+FREEHAND_MCP_AUTOLOGIN=0 leaves it to that command), and later calls use and renew the tokens without anyone being
+asked. The sign-in follows the
 MCP authorization spec: find the server's authorization server (RFC 9728, then RFC 8414), register a public client
 there (RFC 7591) unless config.json gives a client_id, send the person's browser through the authorization code flow
 with PKCE (RFC 7636) and a loopback redirect, and keep the tokens in ~/.freehand/mcp-oauth.json (mode 0600).
@@ -258,7 +259,7 @@ class _Callback(http.server.BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.end_headers()
-        self.wfile.write(b"Freehand: sign-in finished. You can close this tab.")
+        self.wfile.write(b"UltimateHarness: sign-in finished. You can close this tab.")
 
     def log_message(self, *args: Any) -> None:
         pass

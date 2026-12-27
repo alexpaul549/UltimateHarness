@@ -151,7 +151,8 @@ class Conversation:
             if self.active:
                 raise RpcError(-32000, "A prompt is already running in this session.")
             if session.credentials_problem(self.ctl.agent.cfg):
-                raise RpcError(-32000, "Authentication required. Run `freehand login` in a terminal first.")
+                raise RpcError(-32000, "Authentication required. "
+                               "Run `ultimateharness login` in a terminal first.")
             self.active, self.cancelled, self.status, self.not_sent = True, False, "error", False
         try:
             self.ctl.send(text, images)
@@ -173,7 +174,7 @@ class Conversation:
                                "stopped_max_turns": "max_turn_requests", "context_full": "max_tokens"}
                     if self.not_sent:
                         # -32000 as for the busy check in prompt(): nothing was recorded, so the client may resend
-                        reply = {"error": {"code": -32000, "message": "Session is running in another Freehand "
+                        reply = {"error": {"code": -32000, "message": "Session is running in another UltimateHarness "
                                                                       "process; the prompt was not sent."}}
                     elif self.cancelled or self.status == "interrupted":
                         reply = {"result": {"stopReason": "cancelled"}}
@@ -181,7 +182,7 @@ class Conversation:
                         reply = {"result": {"stopReason": reasons[self.status]}}
                     else:
                         reply = {"error": {"code": -32603,
-                                           "message": "The Freehand turn failed or reached a usage limit."}}
+                                           "message": "The UltimateHarness turn failed or reached a usage limit."}}
                     self.active = False
                     finish(rid, reply)
                     return
@@ -279,7 +280,7 @@ class Server:
             reply = {"error": {"code": -32000, "message": "Session is busy or unavailable."}}
         except Exception:
             # Client MCP values and provider errors may carry secrets. Protocol diagnostics must not echo them.
-            reply = {"error": {"code": -32603, "message": "Freehand could not complete the request."}}
+            reply = {"error": {"code": -32603, "message": "UltimateHarness could not complete the request."}}
         if not notification:
             self.finish(rid, reply)
 
@@ -292,7 +293,7 @@ class Server:
             if not isinstance(params.get("clientCapabilities", {}), dict):
                 raise RpcError(-32602, "clientCapabilities must be an object.")
             self.initialized = True
-            return {"protocolVersion": 1, "agentInfo": {"name": "freehand", "version": __version__},
+            return {"protocolVersion": 1, "agentInfo": {"name": "UltimateHarness", "version": __version__},
                     "agentCapabilities": {"loadSession": True,
                                           "promptCapabilities": {"image": True, "embeddedContext": True},
                                           "mcpCapabilities": {"http": True, "sse": False}}, "authMethods": []}
@@ -343,7 +344,7 @@ class Server:
             ctl = control.Controller(directory, cwd)
             if ctl.locked_elsewhere():
                 ctl.closed = True
-                raise RpcError(-32000, "Session is running in another Freehand process.")
+                raise RpcError(-32000, "Session is running in another UltimateHarness process.")
             known = acp_mcp.servers(session.load_settings(), directory)
             names = [name for name, spec in known.items() if not spec.get("_acp_removed")]
             ctl.mcp_names = names

@@ -36,7 +36,7 @@
     "Search": "搜索", "Filter sessions": "筛选会话", "Navigation": "导航",
     "More actions…": "更多操作…", "Export…": "导出…", "Loading changes…": "正在加载改动…",
     "Archived conversations": "已归档会话", "Search in the sidebar": "在侧栏中搜索",
-    "Connect a model to start": "连接模型即可开始", "Give the model a freehand.": "让模型放手去做。",
+    "Connect a model to start": "连接模型即可开始", "Give the model room to work.": "让模型放手去做。",
     "Your model. Your files. Room to get things done.": "用你选择的模型，在你的文件里，把想法变成成果。",
     "Local file": "本地文件", "Attached files": "附件",
     "Add images or files (or paste, or drop them here)": "添加图片或文件（也可以粘贴或拖入）",
@@ -127,7 +127,7 @@
     "Today": "今天", "Yesterday": "昨天", "Previous 7 days": "此前 7 天",
     "Earlier": "更早", "Recently active": "最近活跃", "No matches": "没有匹配项",
     "No projects yet": "还没有项目",
-    "Give the model a freehand!": "放手让模型去做！",
+    "Give the model room to work!": "放手让模型去做！",
     "Connect a model": "连接模型",
     "One loop, one bash tool, and a transcript the model edits itself.": "一个循环，一个 bash 工具，一份模型自己编辑的记录。",
     "Work in": "工作于",
@@ -335,9 +335,9 @@
     ["Defaults for new conversations. Existing conversations keep their configuration. Keys stay in Account "
       + "settings or environment variables, never in the endpoint URL."]:
       "新会话的默认配置，已有会话保持各自的配置。密钥只保存在“账户”设置或环境变量中，不会写进服务地址。",
-    ["A session is told their names; the model reaches them from bash with `freehand mcp`, and lists a server's "
+    ["A session is told their names; the model reaches them from bash with `ultimateharness mcp`, and lists a server's "
       + "tools only when it wants them."]:
-      "会话只会被告知这些服务的名称；模型在 bash 中通过 `freehand mcp` 访问它们，需要时才列出某个服务的工具。",
+      "会话只会被告知这些服务的名称；模型在 bash 中通过 `ultimateharness mcp` 访问它们，需要时才列出某个服务的工具。",
     ["Instructions you keep for particular kinds of task, one SKILL.md each. A session is told their names and "
       + "descriptions; the model reads one when the task matches."]:
       "为特定类型任务保存的指令，每个技能一份 SKILL.md。会话会被告知它们的名称和描述，任务匹配时模型才读取。",
@@ -357,8 +357,9 @@
     ["Deleted conversations can be restored with their history, attachments and snapshots. Permanent deletion "
       + "does not delete their working files."]:
       "已删除的会话可以连同历史、附件和快照一起恢复。永久删除不会删除它们的工作文件。",
-    ["The terminal has the same sessions: `freehand -c` continues the latest one here, `freehand --resume` "
-      + "picks one."]: "终端里也是同一批会话：`freehand -c` 继续这里最近的一个，`freehand --resume` 可以挑选。",
+    ["The terminal has the same sessions: `ultimateharness -c` continues the latest one here, "
+      + "`ultimateharness --resume` picks one."]:
+      "终端里也是同一批会话：`ultimateharness -c` 继续这里最近的一个，`ultimateharness --resume` 可以挑选。",
     ["Start your dev server in Terminal, then connect here. This does not start commands or proxy credentials. "
       + "Only local servers are allowed."]:
       "先在终端启动开发服务器，再在这里连接。这里不会运行命令，也不会代理凭据，只允许本机服务。",
@@ -380,8 +381,8 @@
     "Billed to your API account": "按你的 API 账户计费", "Paste an Anthropic API key": "粘贴 Anthropic API 密钥",
     "Claude models": "Claude 系列模型", "Other providers": "其他服务商", "More services": "更多服务", "API key": "API 密钥",
     "Pick the service you have an account with.": "选择你已有账户的服务。",
-    "UltimateHarness talks to the service directly, with your own account or key.":
-      "UltimateHarness 直接连接服务，使用你自己的账户或密钥。",
+    "Talks to the service directly, with your own account or key.":
+      "直接连接服务，使用你自己的账户或密钥。",
     "DeepSeek, Gemini, Kimi…": "DeepSeek、Gemini、Kimi…",
     "Do you trust the files in this folder?": "你信任这个文件夹里的文件吗？",
     "Yes, I trust this folder": "是，我信任这个文件夹", "No": "否",
@@ -454,8 +455,9 @@
     ["Restart the local service to use progress updates. Reloading the window only refreshes "
       + "the interface."]: "重启本地服务后即可使用进度汇报，仅重新加载窗口不会更新后端服务。",
     ["Restart the local service to use progress updates. Reloading the window only refreshes "
-      + "the interface. Stop and restart freehand web, then reopen its address."]:
-      "重启本地服务后即可使用进度汇报。请停止并重新启动 freehand web，然后打开新的地址；仅刷新页面不会更新后端。",
+      + "the interface. Stop and restart ultimateharness web, then reopen its address."]:
+      "重启本地服务后即可使用进度汇报。请停止并重新启动 ultimateharness web，然后打开新的地址；"
+      + "仅刷新页面不会更新后端。",
     "Restart required": "需要重启服务",
     "Progress updates saved": "进度汇报设置已保存",
     "Apply progress updates to": "进度汇报应用于",
@@ -482,8 +484,9 @@
     ["Restart the local service to use next-question suggestions. Reloading the window only refreshes "
       + "the interface."]: "重启本地服务后即可使用下一问建议，仅重新加载窗口不会更新后端服务。",
     ["Restart the local service to use next-question suggestions. Reloading the window only refreshes "
-      + "the interface. Stop and restart freehand web, then reopen its address."]:
-      "重启本地服务后即可使用下一问建议。请停止并重新启动 freehand web，然后打开新的地址；仅刷新页面不会更新后端。",
+      + "the interface. Stop and restart ultimateharness web, then reopen its address."]:
+      "重启本地服务后即可使用下一问建议。请停止并重新启动 ultimateharness web，然后打开新的地址；"
+      + "仅刷新页面不会更新后端。",
     "Applies after the current turn": "将在当前轮次结束后生效",
     "This conversation and new ones": "当前会话及新会话",
     "How conversations behave, and when UltimateHarness asks for your attention.":
@@ -493,8 +496,8 @@
     "The services that run your models. Keys stay on this computer.": "运行模型的服务。密钥只保存在这台电脑上。",
     "What happens when a long conversation outgrows the model's context window.":
       "长对话超出模型上下文窗口时的处理方式。",
-    "Tools from MCP servers. The model reaches them from bash with freehand mcp.":
-      "来自 MCP 服务器的工具。模型通过 bash 中的 freehand mcp 使用它们。",
+    "Tools from MCP servers. The model reaches them from bash with ultimateharness mcp.":
+      "来自 MCP 服务器的工具。模型通过 bash 中的 ultimateharness mcp 使用它们。",
     "Instructions you keep for particular kinds of task, read by the model when one matches.":
       "为特定任务准备的说明，任务匹配时模型会读取。",
     "Shared personal skills (read-only)": "共享的个人技能（只读）",
@@ -536,8 +539,9 @@
     "It answers, and offers no tools.": "它有响应，但没有提供工具。",
     "From this project": "来自此项目", "Instructions for every conversation": "每个会话的说明",
     "Where things are": "文件位置",
-    "The terminal has the same conversations: freehand -c continues the latest one here, freehand --resume picks one.":
-      "终端里是同样的会话：freehand -c 继续最近的一个，freehand --resume 选择一个。",
+    ["The terminal has the same conversations: ultimateharness -c continues the latest one here, "
+      + "ultimateharness --resume picks one."]:
+      "终端里是同样的会话：ultimateharness -c 继续最近的一个，ultimateharness --resume 选择一个。",
     "No changes yet": "还没有改动", "Nothing changed": "没有改动", "Changes are not tracked here": "这里不跟踪改动",
     "Side by side": "左右对比", "Wrap long lines": "长行换行",
     "Its own folder": "独立目录", "Search projects": "搜索项目", "Choose a project": "选择项目",

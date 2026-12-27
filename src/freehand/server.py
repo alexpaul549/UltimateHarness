@@ -1,4 +1,4 @@
-"""`freehand web`: the sessions of this machine in a browser window, and what the desktop app shows.
+"""`ultimateharness web`: the sessions of this machine in a browser window, and what the desktop app shows.
 
 A small HTTP server on the loopback interface, standard library only. It serves the page in web/ and a JSON API over
 the same sessions the terminal interface uses (control.py runs them), with one stream of events per session
@@ -6,8 +6,8 @@ the same sessions the terminal interface uses (control.py runs them), with one s
 
 Whoever can call this API can run commands as you, so three things keep it to the person who started it:
 - it listens on 127.0.0.1 only;
-- every request needs the token made at startup. The address `freehand web` opens carries it once; the page keeps
-  it in this origin's storage and sends it with each request. URLs the browser loads itself (images, PDFs,
+- every request needs the token made at startup. The address `ultimateharness web` opens carries it once; the page
+  keeps it in this origin's storage and sends it with each request. URLs the browser loads itself (images, PDFs,
   EventSource, downloads and the UI bootstrap) use short-lived, path-scoped tickets instead of the token;
 - the Host header must be this server's own, so a foreign name that was pointed at 127.0.0.1 (DNS rebinding) is
   refused, and a request that changes something must come from this server's own page (Origin).
@@ -19,6 +19,7 @@ import binascii
 import csv
 import io
 import hmac
+import ipaddress
 import json
 import os
 import queue
@@ -43,7 +44,7 @@ from freehand.runtime.agent import plan_signs
 
 WEB = Path(__file__).resolve().parent / "web"
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-         ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml"}
+         ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png"}
 # every file of the page, by the address it is asked for at, read once: the page a server hands out is the one it
 # was started with, so an update on disk does not pair a new page with the old API until the server restarts
 STATIC = {"/" + ("" if p.name == "index.html" else p.name): (p.read_bytes(), TYPES[p.suffix])
@@ -244,6 +245,7 @@ class Hub:
     def __init__(self, cwd: Path) -> None:
         self.cwd = cwd.resolve()
         self.token = secrets.token_urlsafe(24)
+        self.instance_id = secrets.token_hex(16)
         self.tickets: dict[str, tuple[str, float]] = {}
         self.controllers: dict[str, Controller] = {}
         self.lock = threading.Lock()
@@ -527,7 +529,7 @@ class Hub:
         return session.credentials_problem({k: v for k, v in cfg.items() if v is not None}) is None
 
     def credentials(self) -> list[dict[str, Any]]:
-        """Every credential Freehand could use; never the credentials themselves."""
+        """Every credential UltimateHarness could use; never the credentials themselves."""
         store = auth.Store()
         acct = store.active() or {}
         signed_in = bool(acct.get("refresh_token"))
@@ -706,7 +708,10 @@ class Hub:
         return {k: state.get(k) for k in ("url", "error", "done", "code", "service")}
 
     def remove(self, sid: str) -> None:
-        """Take a session out of the list. Its directory is moved to trash/ under Freehand's home, not deleted."""
+        """Take a session out of the list.
+
+        Move its directory to trash/ under the UltimateHarness home, not delete it.
+        """
         c = self.controller(sid)
         c.idle()
         c._wait_snapshot()  # a completed text reply can still be writing to the directory about to move
@@ -823,7 +828,7 @@ class Hub:
 def unexpected(exc: Exception) -> dict[str, Any]:
     """A failure nobody planned for, said as one: what to do first, and the technical detail kept apart for a bug
     report rather than shown as the message."""
-    return {"error": "Something went wrong in Freehand's local service. Try again; if it happens again, Service "
+    return {"error": "Something went wrong in UltimateHarness's local service. Try again; if it happens again, Service "
                      "health in Settings has diagnostics to copy.",
             "detail": f"{exc.__class__.__name__}: {exc}"[:2000], "code": "error"}
 
@@ -844,6 +849,18 @@ class Handler(BaseHTTPRequestHandler):
     def own_host(self) -> bool:
         """The Host header must be this server's own, before any static file is served too (DNS rebinding)."""
         return f"http://{self.headers.get('Host', '')}" in self.own_origin()
+
+    def local_root_request(self) -> bool:
+        try:
+            if not ipaddress.ip_address(self.client_address[0]).is_loopback:
+                return False
+        except ValueError:
+            return False
+        origin = self.headers.get("Origin")
+        if origin is not None and origin not in self.own_origin():
+            return False
+        return not (self.headers.get("Sec-Fetch-Site") == "cross-site"
+                    and self.headers.get("Sec-Fetch-Mode") != "navigate")
 
     def allowed(self, changing: bool, query: dict[str, str] | None = None, path: str = "") -> bool:
         if not self.own_host():
@@ -871,6 +888,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-UltimateHarness-Instance", self.hub.instance_id)
         if self.close_connection:                     # so the browser opens another for what it sends next
             self.send_header("Connection", "close")
         for k, v in (headers or {}).items():
@@ -918,14 +936,23 @@ class Handler(BaseHTTPRequestHandler):
                                                                                "style-src 'unsafe-inline'"})
             return
         if url.path in STATIC:
-            if url.path == "/" and "token" in query:
-                ok = hmac.compare_digest(query["token"].encode(), self.hub.token.encode())
-                if not ok:
+            if url.path == "/":
+                if not self.local_root_request():
+                    self.json({"error": "Open the address printed by `ultimateharness web`, or rerun that command for a "
+                                        "new address. It carries the sign-in token.",
+                               "code": "forbidden"}, 403)
+                    return
+                if "token" not in query:
+                    location = "/?" + urllib.parse.urlencode({"token": self.hub.token})
+                    self.reply(302, b"", "text/plain; charset=utf-8", {"Location": location})
+                    return
+                if not hmac.compare_digest(query["token"].encode(), self.hub.token.encode()):
                     self.reply(403, b"This link is not valid for the running server.\n", "text/plain; charset=utf-8")
                     return
             data, kind = STATIC[url.path]
             if url.path == "/":
                 data = themed(data)
+                data = data.replace(b"__ULTIMATEHARNESS_SERVER_INSTANCE__", self.hub.instance_id.encode("ascii"))
             self.reply(200, data, kind, {
                 "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob: "
                                            # site icons of web links in replies (md.js `webIcon`)
@@ -934,8 +961,9 @@ class Handler(BaseHTTPRequestHandler):
                                            "frame-ancestors 'none'"})
             return
         if not self.allowed(changing=False, query=query, path=url.path):
-            self.reply(403, b"Open Freehand with the address `freehand web` printed; this one carries no sign-in.\n",
-                       "text/plain; charset=utf-8")
+            self.json({"error": "Open the address printed by `ultimateharness web`, or rerun that command for a new "
+                                "address. It carries the sign-in token.",
+                       "code": "forbidden"}, 403)
             return
         try:
             self.get(url.path, query)
@@ -1111,9 +1139,9 @@ class Handler(BaseHTTPRequestHandler):
             title = re.sub(r"[\s.]+", "-", re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "", session.info(c.dir).get("title")
                                                   or "")).strip("-_")[:80]
             plain = re.sub(r"[^A-Za-z0-9_-]+", "", title).strip("-_") or c.dir.name
-            wide = urllib.parse.quote(f"freehand-{title or c.dir.name}.{ext}", safe="")
+            wide = urllib.parse.quote(f"ultimateharness-{title or c.dir.name}.{ext}", safe="")
             self.reply(200, body.encode("utf-8"), "text/markdown; charset=utf-8" if md else "text/html; charset=utf-8",
-                       {"Content-Disposition": f'attachment; filename="freehand-{plain}.{ext}"; '
+                       {"Content-Disposition": f'attachment; filename="ultimateharness-{plain}.{ext}"; '
                                                f"filename*=UTF-8''{wide}",
                         "Content-Security-Policy": "sandbox"})
         elif len(parts) == 4 and parts[:2] == ["api", "sessions"] and parts[3] == "models":
@@ -1203,7 +1231,7 @@ class Handler(BaseHTTPRequestHandler):
         self.hub.active = time.time()
         if not self.allowed(changing=True):
             self.close_connection = True
-            self.json({"error": "This request did not come from Freehand's own page.", "code": "forbidden"}, 403)
+            self.json({"error": "This request did not come from UltimateHarness's own page.", "code": "forbidden"}, 403)
             self._discard_refused_body()
             return
         try:

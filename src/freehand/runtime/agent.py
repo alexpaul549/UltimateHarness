@@ -698,7 +698,7 @@ class Cancelled(Exception):
 
 
 class SessionBusy(RuntimeError):
-    """Another Freehand process is currently running a turn in this session directory."""
+    """Another UltimateHarness process is currently running a turn in this session directory."""
 
 
 # ----------------------------------------------------------------------------------------------------------------- #
@@ -796,7 +796,7 @@ class Agent:
         self.pre_bash_hook: Callable[[str], str | None] | None = None
         self.post_bash_hook: Callable[[str, int, float], Any] | None = None
         self.log_to_stderr = True
-        self.login_hint = "`freehand login`"          # how the person signs in again where they are (ui: /login)
+        self.login_hint = "`ultimateharness login`"   # how the person signs in again where they are (ui: /login)
         try:
             self.user = getpass.getuser()
         except Exception:  # noqa: BLE001
@@ -1324,7 +1324,8 @@ class Agent:
         if status == 0:
             return f"No answer from {host}{retried}: {detail}"
         if status == 401 and self.provider.name == _providers.COPILOT:
-            return "GitHub Copilot sign-in was not accepted. Run `freehand login copilot` to sign in again."
+            return ("GitHub Copilot sign-in was not accepted. "
+                    "Run `ultimateharness login copilot` to sign in again.")
         if status == 401:
             if not chatgpt and not env:
                 # nothing was sent to refuse: the provider's own key stays with the provider's own address
@@ -1808,7 +1809,8 @@ class Agent:
             try:
                 _osutil.lock(f, blocking=False)
             except BlockingIOError:
-                raise SessionBusy(f"session {self.h.name} is already running in another Freehand process") from None
+                raise SessionBusy(f"session {self.h.name} is already running in another UltimateHarness process") \
+                    from None
             try:
                 yield
             finally:
@@ -2077,7 +2079,8 @@ class Agent:
                     return "error", ("The service rejected the compacted conversation. Restored the original and "
                                      "stopped to avoid repeated summary charges. " + self.failure_text(exc))
                 if exc.code == USAGE_LIMIT_CODE:
-                    return "stopped_usage_limit", ("Usage limit reached on your ChatGPT plan (or on Freehand's share "
+                    return "stopped_usage_limit", (
+                        "Usage limit reached on your ChatGPT plan (or on UltimateHarness's share "
                                                    f"of it). Manage usage: {_auth.USAGE_URL}")
                 if exc.code == "context_length_exceeded" or re.search(
                         r"context (length|window)|maximum context|prompt is too long|input token count.*exceeds|"

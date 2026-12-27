@@ -1,4 +1,4 @@
-"""Newer releases: a daily check in the background and one line in the terminal that names `freehand update`.
+"""Newer releases: a daily check in the background and one line in the terminal that names `ultimateharness update`.
 Only the interactive terminal session calls this; headless runs never do."""
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def _claim_check() -> bool:
 
 
 def enabled() -> bool:
-    """Not turned off by the person, and not a source checkout, which `freehand update` cannot upgrade."""
+    """Not turned off by the person, and not a source checkout, which `ultimateharness update` cannot upgrade."""
     return (session.load_settings().get("update_check") is not False
             and not os.environ.get("FREEHAND_NO_UPDATE_CHECK")
             and cli.update_command(Path(sys.prefix), Path(freehand.__file__)) is not None)
@@ -95,4 +95,4 @@ def check_later() -> threading.Thread | None:
 def notice() -> str | None:
     """The line for the start of a session."""
     latest = newer()
-    return f"Freehand {latest} is available: freehand update" if latest and enabled() else None
+    return f"UltimateHarness {latest} is available: ultimateharness update" if latest and enabled() else None

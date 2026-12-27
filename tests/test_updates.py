@@ -38,7 +38,7 @@ def check():
 def test_a_newer_release_is_named_with_the_command_that_installs_it(publish):
     assert updates.notice() is None                          # nothing is known before the first check
     assert check()
-    assert updates.notice() == f"Freehand {NEWER} is available: freehand update"
+    assert updates.notice() == f"UltimateHarness {NEWER} is available: ultimateharness update"
 
 
 @pytest.mark.parametrize("version", [__version__, "0.0.1", "999.0.0rc1", "999.0\x1b[31m", "", None, 999])
@@ -157,7 +157,7 @@ def test_the_terminal_shows_the_line_and_checks_at_start(publish, isolated_home,
     d = Driver(session.create(tmp_path, interactive=True, overrides={"auth": "none"}), tmp_path)
     try:
         wait_until(lambda: updates.newer() == "999.0.1", what="the check at start")
-        assert d.out.count(f"Freehand {NEWER} is available: freehand update") == 1
+        assert d.out.count(f"UltimateHarness {NEWER} is available: ultimateharness update") == 1
     finally:
         d.quit()
 

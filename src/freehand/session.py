@@ -488,7 +488,7 @@ def credentials_problem(cfg: dict[str, Any]) -> str | None:
         from freehand.runtime import copilot
         if not copilot.available():
             return copilot.install_hint()
-        return None if copilot.ready() else "Not signed in with GitHub Copilot. Run `freehand login copilot`."
+        return None if copilot.ready() else "Not signed in with GitHub Copilot. Run `ultimateharness login copilot`."
     mode = str(cfg.get("auth") or "auto")
     env = str(providers.key_env(cfg, prov) or "")
     if mode == "google":
@@ -504,15 +504,15 @@ def credentials_problem(cfg: dict[str, Any]) -> str | None:
     # A custom setting is user input, not necessarily a variable name. Show only the documented defaults.
     if name == providers.ANTHROPIC:
         hint = "ANTHROPIC_API_KEY" if env == "ANTHROPIC_API_KEY" else "the configured key variable"
-        return (f"No Anthropic API key. Save one with `freehand login anthropic`, or set {hint}.\n"
+        return (f"No Anthropic API key. Save one with `ultimateharness login anthropic`, or set {hint}.\n"
                 "(Claude subscriptions cannot be used; Claude models need an API key.)")
     if mode == "chatgpt":
-        return "Not signed in with ChatGPT. Run `freehand login`."
+        return "Not signed in with ChatGPT. Run `ultimateharness login`."
     hint = "OPENAI_API_KEY" if env == "OPENAI_API_KEY" else "the configured key variable"
-    return ("Not signed in. One of these sets Freehand up:\n"
-            "  freehand login             sign in with ChatGPT (uses your Plus or Pro plan)\n"
-            f"  freehand login openai      save an OpenAI API key (or set {hint})\n"
-            "  freehand login anthropic   save an Anthropic API key and use Claude models")
+    return ("Not signed in. One of these sets UltimateHarness up:\n"
+            "  ultimateharness login             sign in with ChatGPT (uses your Plus or Pro plan)\n"
+            f"  ultimateharness login openai      save an OpenAI API key (or set {hint})\n"
+            "  ultimateharness login anthropic   save an Anthropic API key and use Claude models")
 
 
 def models_cache() -> dict[str, Any]:
@@ -964,7 +964,7 @@ def _file_lock(d: Path, name: str, *, shared: bool = False) -> Iterator[None]:
         except BlockingIOError:
             if name == "checkpoint.lock":
                 raise RuntimeError("A file checkpoint or deletion is in progress. Try again shortly.") from None
-            raise RuntimeError("the model is working in that session in another Freehand; stop it there "
+            raise RuntimeError("the model is working in that session in another UltimateHarness; stop it there "
                                "first") from None
         yield
 
@@ -1079,7 +1079,7 @@ def export_markdown(d: Path, max_output_lines: int = 60) -> str:
     except (FileNotFoundError, ValueError):
         pass
     out = [f"# {s.get('title') or d.name}", "",
-           f"Freehand session `{d.name}` · {s.get('cwd')} · {cfg.get('provider', 'openai-responses')} "
+           f"UltimateHarness session `{d.name}` · {s.get('cwd')} · {cfg.get('provider', 'openai-responses')} "
            f"{cfg.get('model')} · started {s.get('created')}", ""]
     fence = "````"
     open_console = False

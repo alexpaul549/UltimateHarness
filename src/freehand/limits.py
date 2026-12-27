@@ -111,7 +111,7 @@ def _rpc(command: list[str], calls: list[tuple[str, dict[str, Any] | None]], tim
             raise OSError("the app server closed before it answered")
 
         send({"id": 0, "method": "initialize", "params": {"clientInfo": {
-            "name": "freehand", "title": "Freehand", "version": __version__}}})
+            "name": "freehand", "title": "UltimateHarness", "version": __version__}}})
         reply(0)
         send({"method": "initialized"})
         out = []
