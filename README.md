@@ -37,10 +37,3 @@ uv run pyflakes src tests .github/scripts
 The Python server serves the plain JavaScript application in `src/ultimateharness/web/` directly; no frontend build step
 is needed. Electron packaging needs Node 22.12+; platform-specific instructions are in
 [`desktop/README.md`](desktop/README.md).
-
-## Project origin and license
-
-UltimateHarness is an independent repository, not a GitHub fork. Its agent runtime and core application are adapted
-from Microsoft's [FreeHand](https://github.com/microsoft/FreeHand), distributed under the MIT License; the original
-license and third-party notices are retained here. The web interface has been rebranded and restyled for
-UltimateHarness.
