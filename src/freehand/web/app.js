@@ -6716,7 +6716,7 @@ async function openSettings(tab = null, adding = null) {
       about() {
         const hero = el("div", "about-hero");
         const mark = el("img");
-        mark.src = "favicon.svg";
+        mark.src = "about-logo.png";
         mark.alt = "";
         const words = el("div");
         words.append(el("b", "", `UltimateHarness ${data.version}`),
