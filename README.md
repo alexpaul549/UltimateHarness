@@ -1,27 +1,46 @@
 # UltimateHarness
 
-UltimateHarness is an independent, browser-first interface for directing coding
-agents across multiple projects. It combines a mission queue, conversation
-timeline, workspace context, branch status, and live change review in one
-editorial-style workspace.
+UltimateHarness is a local-first coding-agent harness with a web workbench, terminal UI, and optional desktop shell.
+It includes the complete agent runtime, provider integrations, session management, workspace tools, and tests—not just
+the browser interface.
 
-## Run locally
+The web workbench is a custom UltimateHarness design. It keeps the original application's session, streaming,
+settings, model selection, workspace, terminal, file preview, and change-review capabilities while presenting them
+through a different visual identity and layout.
+
+## Start the web app
+
+Requirements: Python 3.10+ and [uv](https://docs.astral.sh/uv/). The CLI and web app support macOS, Linux, and
+Windows; desktop packages target macOS and x64 Linux/Windows. Windows CLI sessions need
+[Git for Windows](https://git-scm.com/download/win); see [`docs/windows.md`](docs/windows.md) and `install.ps1`.
 
 ```bash
-npm install
-npm run dev
+uv sync
+uv run ultimateharness login
+uv run ultimateharness web
 ```
 
-Build the production bundle:
+Open the local URL printed by the command. To start a terminal session instead, run `uv run ultimateharness` from
+the project directory.
+
+The `freehand` command remains available as a compatibility alias. Provider setup, supported services, configuration,
+and safety details are documented in [`docs/`](docs/).
+
+## Development
 
 ```bash
-npm run build
-npm run preview
+uv sync --extra dev
+uv run pytest -q tests/test_server.py tests/test_brand_assets.py
+uv run pyflakes src tests .github/scripts
 ```
 
-## Origin
+The Python server serves the plain JavaScript application in `src/freehand/web/` directly; no frontend build step is
+needed. Electron packaging needs Node 22.12+; platform-specific instructions are in
+[`desktop/README.md`](desktop/README.md).
 
-UltimateHarness was inspired by the agent-harness workflow in Microsoft's
-[FreeHand](https://github.com/microsoft/FreeHand), but is a separate
-implementation with a different name, interface, and codebase. FreeHand's MIT
-license is retained in `LICENSE`.
+## Project origin and license
+
+UltimateHarness is an independent repository, not a GitHub fork. Its agent runtime and core application are adapted
+from Microsoft's [FreeHand](https://github.com/microsoft/FreeHand), distributed under the MIT License; the original
+license and third-party notices are retained here. The web interface has been rebranded and restyled for
+UltimateHarness.
