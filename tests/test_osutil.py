@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from freehand.runtime import osutil, shellenv
+from ultimateharness.runtime import osutil, shellenv
 
 windows_only = pytest.mark.skipif(sys.platform != "win32", reason="needs Windows")
 
@@ -144,7 +144,7 @@ def test_git_bash_is_told_not_to_change_directory_and_posix_gets_its_environment
 
 def test_without_git_bash_on_windows_the_tool_says_what_to_install(tmp_path, monkeypatch):
     from fakes import make_session
-    from freehand.runtime.agent import Agent
+    from ultimateharness.runtime.agent import Agent
     agent = Agent(make_session(tmp_path, "http://127.0.0.1:1"))
     agent.start()
     monkeypatch.setattr(osutil, "WINDOWS", True)
@@ -174,7 +174,8 @@ def test_a_lock_is_held_between_handles_and_released(tmp_path):
 
 def test_a_lock_held_by_another_process_is_seen_and_waited_for(tmp_path):
     path = tmp_path / "x.lock"
-    code = ("import sys, time; from freehand.runtime import osutil; f = open(sys.argv[1], 'a+'); osutil.lock(f); "
+    code = ("import sys, time; from ultimateharness.runtime import osutil; "
+            "f = open(sys.argv[1], 'a+'); osutil.lock(f); "
             "print('locked', flush=True); time.sleep(1.5)")
     holder = subprocess.Popen([sys.executable, "-c", code, str(path)], stdout=subprocess.PIPE, text=True)
     try:
@@ -245,7 +246,7 @@ def test_the_core_environment_on_windows_keeps_what_programs_need_to_start(monke
 # ---- the integrated terminal on Windows ---------------------------------------------------------------------------- #
 @windows_only
 def test_a_program_in_a_pseudo_console_is_read_to_its_end():
-    from freehand import winpty
+    from ultimateharness import winpty
     pty = winpty.ConPty([os.environ.get("COMSPEC") or "cmd.exe", "/c", "echo conpty-works"], os.getcwd(),
                         dict(os.environ))
     out = b""
@@ -262,7 +263,7 @@ def test_a_program_in_a_pseudo_console_is_read_to_its_end():
 
 @windows_only
 def test_the_integrated_terminal_runs_what_is_typed_and_closes(tmp_path):
-    from freehand.terminals import Terminal
+    from ultimateharness.terminals import Terminal
     term = Terminal(tmp_path, "owner")
     try:
         term.resize(40, 120)
@@ -279,7 +280,7 @@ def test_the_integrated_terminal_runs_what_is_typed_and_closes(tmp_path):
 @windows_only
 def test_editor_command_on_windows_cannot_be_turned_into_a_shell_command(tmp_path, monkeypatch):
     """An editor's command is a .cmd file there, which cmd.exe runs: a file name with & in it must stay a file name."""
-    from freehand import server
+    from ultimateharness import server
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     seen = tmp_path / "seen.txt"
@@ -302,8 +303,8 @@ def test_editor_command_on_windows_cannot_be_turned_into_a_shell_command(tmp_pat
 def test_files_read_as_bytes_keep_unix_line_endings(tmp_path):
     """The runtime sends prompt.md as its bytes and Git reads `alternates` as bytes: a Windows line ending in either
     would reach the model, or end the path of the repository whose objects a snapshot store borrows."""
-    from freehand import session
-    from freehand.snapshots import Snapshots
+    from ultimateharness import session
+    from ultimateharness.snapshots import Snapshots
     d = session.create(tmp_path, interactive=True)
     assert b"\r" not in (d / "prompt.md").read_bytes()
     work = tmp_path / "repo"
@@ -359,7 +360,7 @@ def test_a_file_that_is_not_there_is_said_at_once(tmp_path):
 
 def test_utf8_stdin_including_bom_and_crlf(monkeypatch):
     import io
-    from freehand import cli
+    from ultimateharness import cli
     stream = io.TextIOWrapper(io.BytesIO('任务\r\n'.encode('utf-8-sig')), encoding='cp1252')
     with monkeypatch.context() as m:
         m.setattr(sys, 'stdin', stream)
@@ -368,7 +369,7 @@ def test_utf8_stdin_including_bom_and_crlf(monkeypatch):
 
 
 def test_no_git_bash_cannot_fall_back_to_cmd(monkeypatch, tmp_path):
-    from freehand import hooks
+    from ultimateharness import hooks
     monkeypatch.setattr(hooks, 'configured', lambda event: [{'command': 'echo demo', 'timeout_s': 1}])
     monkeypatch.setattr(osutil, 'WINDOWS', True)
     monkeypatch.setattr(osutil, 'find_bash', lambda: None)
@@ -378,7 +379,7 @@ def test_no_git_bash_cannot_fall_back_to_cmd(monkeypatch, tmp_path):
 
 
 def test_git_bash_pasted_drive_path(tmp_path, monkeypatch):
-    from freehand import inputs
+    from ultimateharness import inputs
     paths = []
     monkeypatch.setattr(inputs, "existing", lambda raw, cwd: paths.append(raw))
     monkeypatch.setattr(sys, "platform", "win32")
@@ -388,7 +389,7 @@ def test_git_bash_pasted_drive_path(tmp_path, monkeypatch):
 
 def test_console_backpressure_does_not_spin_or_block_close(monkeypatch):
     from types import SimpleNamespace
-    from freehand import terminals
+    from ultimateharness import terminals
     terminal = terminals.Terminal.__new__(terminals.Terminal)
     terminal.console = True
     attempts = []
@@ -406,7 +407,7 @@ def test_console_backpressure_does_not_spin_or_block_close(monkeypatch):
 
 @windows_only
 def test_default_powershell_starts_in_project_without_shell_override(tmp_path, monkeypatch):
-    from freehand.terminals import Terminal, windows_shell
+    from ultimateharness.terminals import Terminal, windows_shell
     monkeypatch.delenv('SHELL', raising=False)
     assert Path(windows_shell()[0]).stem.lower() in ('pwsh', 'powershell')
     folder = tmp_path / 'Sample Project'
@@ -421,8 +422,8 @@ def test_default_powershell_starts_in_project_without_shell_override(tmp_path, m
 
 
 def test_windows_checkpoint_and_turn_locks_allow_readers_but_block_removal(isolated_home, monkeypatch):
-    from freehand import session
-    from freehand.runtime import auth
+    from ultimateharness import session
+    from ultimateharness.runtime import auth
 
     folder = session.create(None, interactive=True)
     monkeypatch.setattr(osutil, "WINDOWS", True)
@@ -439,7 +440,7 @@ def test_windows_checkpoint_and_turn_locks_allow_readers_but_block_removal(isola
 
 
 def test_windows_personal_status_uses_git_bash_and_no_console(monkeypatch, tmp_path):
-    from freehand import hooks
+    from ultimateharness import hooks
     from types import SimpleNamespace
     spec = {"command": "printf '%s' '当前目录'", "timeout_s": 3}
     monkeypatch.setattr(osutil, "WINDOWS", True)

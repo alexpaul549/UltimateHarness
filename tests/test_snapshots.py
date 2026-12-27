@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 from fakes import FakeResponses, call, developer_texts, say
 from repl_driver import Driver, wait_until
-from freehand import session
-from freehand.snapshots import SnapshotBlocked, SnapshotConflict, SnapshotError, Snapshots, ignores_case
+from ultimateharness import session
+from ultimateharness.snapshots import SnapshotBlocked, SnapshotConflict, SnapshotError, Snapshots, ignores_case
 
 
 def git(cwd: Path, *args: str) -> str:
@@ -180,7 +180,7 @@ def test_undo_in_the_repl_asks_before_overwriting_an_edit_and_the_next_undo_puts
 
 
 def test_large_files_and_what_can_be_made_again_are_left_out_and_stay_out(tmp_path, monkeypatch):
-    from freehand import snapshots
+    from ultimateharness import snapshots
     monkeypatch.setattr(snapshots, "MAX_FILE_BYTES", 1000)
     work = tmp_path / "work"
     (work / "node_modules" / "x").mkdir(parents=True)
@@ -233,7 +233,7 @@ def test_a_nested_repository_with_no_commit_yet_is_left_out_and_undo_stays_on(tm
 
 
 def test_the_first_model_call_does_not_wait_for_the_snapshot_but_commands_do(tmp_path, monkeypatch):
-    from freehand import control, snapshots
+    from ultimateharness import control, snapshots
     monkeypatch.setattr(snapshots, "TOOL_WAIT_S", 10)
     real = snapshots.Snapshots.checkpoint
     taken = {}
@@ -421,7 +421,7 @@ def test_an_interrupted_index_write_keeps_the_previous_checkpoints(tmp_path, mon
     if failure == "write":
         monkeypatch.setattr(Path, "write_text", partial_write)
     else:
-        monkeypatch.setattr("freehand.snapshots.os.replace", failed_replace)
+        monkeypatch.setattr("ultimateharness.snapshots.os.replace", failed_replace)
     with pytest.raises(OSError, match="no space left on device"):
         snaps._save([])
     assert snaps.index.read_bytes() == before and len(snaps.entries()) == 1
@@ -429,7 +429,7 @@ def test_an_interrupted_index_write_keeps_the_previous_checkpoints(tmp_path, mon
 
 
 def test_a_briefly_busy_windows_index_can_be_replaced_without_losing_checkpoints(tmp_path, monkeypatch):
-    from freehand.runtime import osutil
+    from ultimateharness.runtime import osutil
 
     _, snaps, _ = turns(tmp_path, {"a.txt": "a0\n"})
     first = snaps.checkpoint("first")
@@ -518,14 +518,14 @@ def test_undo_preserves_line_endings_with_git_for_windows_defaults(tmp_path, mon
 
 def test_windows_roots_disable_undo():
     from pathlib import PureWindowsPath
-    from freehand.snapshots import _at_root
+    from ultimateharness.snapshots import _at_root
     assert _at_root(PureWindowsPath('D:/'))
     assert _at_root(PureWindowsPath('//server/share/'))
     assert not _at_root(PureWindowsPath('D:/projects'))
 
 
 def test_checkout_batches_are_planned_before_removing_files(tmp_path, monkeypatch):
-    from freehand import gitpaths
+    from ultimateharness import gitpaths
     work, sess = tmp_path / 'project', tmp_path / 'session'
     work.mkdir()
     sess.mkdir()
@@ -581,7 +581,7 @@ def test_diff_counts_edits_without_hiding_line_endings_only_changes(tmp_path):
 @pytest.mark.parametrize("terminal", [False, True])
 def test_slow_checkpoint_does_not_hold_bash_or_publish_after_timeout(tmp_path, monkeypatch, terminal):
     import threading
-    from freehand import control, snapshots
+    from ultimateharness import control, snapshots
 
     monkeypatch.setattr(snapshots, "TOOL_WAIT_S", 2.0)
 
@@ -645,7 +645,7 @@ def test_slow_checkpoint_does_not_hold_bash_or_publish_after_timeout(tmp_path, m
 
 def test_checkpoint_wait_budget_starts_at_first_command_and_is_not_renewed(monkeypatch):
     from types import SimpleNamespace
-    from freehand import snapshots
+    from ultimateharness import snapshots
 
     clock = [0.0]
     replies = []
@@ -662,7 +662,7 @@ def test_checkpoint_wait_budget_starts_at_first_command_and_is_not_renewed(monke
 
 
 def test_warm_index_is_shared_but_only_send_decides_what_undo_restores(tmp_path):
-    from freehand import snapshots
+    from ultimateharness import snapshots
     work = tmp_path / "work"
     work.mkdir()
     git(work, "init", "-q")
@@ -708,7 +708,7 @@ def test_warm_index_is_shared_but_only_send_decides_what_undo_restores(tmp_path)
 
 
 def test_warmup_requires_trust_and_skips_folders_containing_private_state(tmp_path):
-    from freehand import snapshots
+    from ultimateharness import snapshots
     work = tmp_path / "project"
     work.mkdir()
     for folder, trusted in [(work, None), (work, False), (tmp_path, True)]:
@@ -736,7 +736,7 @@ def test_new_terminal_session_warms_before_the_first_message(tmp_path):
 @pytest.mark.parametrize("windows, limit", [(True, 5.0), (False, 2.0)])
 def test_a_first_command_waits_longer_for_the_snapshot_on_windows(monkeypatch, windows, limit):
     from types import SimpleNamespace
-    from freehand import snapshots
+    from ultimateharness import snapshots
     monkeypatch.setattr(snapshots, "TOOL_WAIT_S", snapshots.TOOL_WAIT_BY_SYSTEM[windows])
     now = [100.0]
     monkeypatch.setattr(snapshots, "time", SimpleNamespace(monotonic=lambda: now[0]))
@@ -752,7 +752,7 @@ def test_a_first_command_waits_longer_for_the_snapshot_on_windows(monkeypatch, w
 
 def test_late_warmup_does_not_publish_or_rewind_a_timed_out_turn(tmp_path, monkeypatch):
     import threading
-    from freehand import snapshots
+    from ultimateharness import snapshots
 
     monkeypatch.setattr(snapshots, "TOOL_WAIT_S", 2.0)
     work = tmp_path / "project"
@@ -803,7 +803,7 @@ def test_late_warmup_does_not_publish_or_rewind_a_timed_out_turn(tmp_path, monke
 
 
 def test_damaged_warm_index_falls_back_to_a_normal_checkpoint(tmp_path):
-    from freehand import snapshots
+    from ultimateharness import snapshots
     work = tmp_path / "project"
     work.mkdir()
     session.set_trust(work, True)
@@ -818,7 +818,7 @@ def test_damaged_warm_index_falls_back_to_a_normal_checkpoint(tmp_path):
 
 
 def test_warm_checkpoint_refreshes_new_and_edited_files_in_one_scan(tmp_path, monkeypatch):
-    from freehand import snapshots
+    from ultimateharness import snapshots
     work = tmp_path / "project"
     work.mkdir()
     session.set_trust(work, True)

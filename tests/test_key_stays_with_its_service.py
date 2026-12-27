@@ -13,9 +13,9 @@ import pytest
 
 from fake_providers import FakeChat
 from fakes import FakeResponses, say
-from freehand import cli, connections, session, ui
-from freehand.runtime import auth, providers
-from freehand.runtime.agent import Agent
+from ultimateharness import cli, connections, session, ui
+from ultimateharness.runtime import auth, providers
+from ultimateharness.runtime.agent import Agent
 
 OPENAI, ANTHROPIC, OTHER = "sk-openai-made-up", "sk-ant-made-up", "sk-other-made-up"
 

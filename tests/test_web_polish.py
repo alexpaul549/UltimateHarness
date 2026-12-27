@@ -6,7 +6,7 @@ import json
 
 import browser_ui as ui
 import test_web_timeline as timeline
-from freehand import session
+from ultimateharness import session
 
 page = timeline.page
 
@@ -308,11 +308,52 @@ def test_settings_reads_as_a_preferences_window_of_grouped_rows(page):
     page.wait_for("document.querySelector('#dialog .about-hero')?.textContent.startsWith('UltimateHarness ')")
     about = page.eval("document.querySelector('#dialog .pane').textContent")
     assert "Settings" in about and "Conversations" in about and "Freehand" not in about
+    assert page.eval("$('side').querySelector('.side-foot').innerText.trim()") == "Settings"
     page.wait_for("document.querySelector('#dialog .about-hero img')?.naturalWidth > 0")
-    assert page.eval("document.querySelector('#dialog .about-hero img').getAttribute('src')") == "about-logo.png"
     assert page.eval("$('about').textContent") == ""
     page.eval("document.querySelector('#dialog .settings-close').click()")
     assert not page.eval("dialog.open")
+
+
+def test_about_displays_the_horse_logo_without_cropping_in_both_themes(page):
+    page.eval("document.documentElement.dataset.theme = 'light'; view.overview.ready = true; "
+              "void openSettings('about')")
+    page.wait_for("document.querySelector('#dialog .about-mark')?.complete && "
+                  "document.querySelector('#dialog .about-mark').naturalWidth === 1664")
+    about = page.eval("""(() => {
+      const hero = document.querySelector('#dialog .about-hero');
+      const image = hero.querySelector('.about-mark');
+      return {title: hero.querySelector('b').textContent, description: hero.querySelector('span').textContent,
+        width: image.getBoundingClientRect().width, height: image.getBoundingClientRect().height,
+        naturalWidth: image.naturalWidth,
+        naturalHeight: image.naturalHeight, source: new URL(image.src).pathname,
+        fit: getComputedStyle(image).objectFit, background: getComputedStyle(image).backgroundColor};
+    })()""")
+    assert about["title"].startswith("UltimateHarness ")
+    assert about["description"] == "One loop, one bash tool, and a transcript the model edits itself."
+    assert about["source"] == "/ultimateharness-logo.png"
+    assert about["naturalWidth"] == 1664 and about["naturalHeight"] == 1360
+    assert about["width"] == 72 and about["fit"] == "contain"
+    assert abs(about["height"] / about["width"] - 1360 / 1664) < 0.01
+    assert about["background"] == "rgba(0, 0, 0, 0)"
+
+    page.eval("applyTheme('dark')")
+    page.wait_for("document.querySelector('#dialog .about-mark')?.complete && "
+                  "new URL(document.querySelector('#dialog .about-mark').src).pathname === "
+                  "'/ultimateharness-logo-dark.png'")
+    dark = page.eval("""(() => {
+      const image = document.querySelector('#dialog .about-mark');
+      return {width: image.getBoundingClientRect().width, fit: getComputedStyle(image).objectFit,
+        source: new URL(image.src).pathname, naturalWidth: image.naturalWidth,
+        background: getComputedStyle(image).backgroundColor};
+    })()""")
+    assert dark["width"] == 72 and dark["fit"] == "contain"
+    assert dark["source"] == "/ultimateharness-logo-dark.png" and dark["naturalWidth"] == 1664
+    assert dark["background"] == "rgba(0, 0, 0, 0)"
+    page.eval("applyTheme('light')")
+    page.wait_for("new URL(document.querySelector('#dialog .about-mark').src).pathname === "
+                  "'/ultimateharness-logo.png'")
+    assert not page.exceptions
 
 
 def test_the_side_panel_has_its_tabs_in_its_header_and_never_opens_on_an_empty_preview(page):
@@ -500,6 +541,33 @@ def test_the_button_that_deletes_can_be_read_on_either_theme(page):
         page.eval("dialog.close(); applyTheme('system')")
 
 
+def test_sidebar_theme_toggle_is_the_only_footer_control_and_persists(page):
+    page.eval("applyTheme('light')")
+    footer = page.eval("""(() => {
+      const node = document.querySelector('#side .side-foot');
+      const button = node.querySelector('#theme-toggle');
+      const bounds = button.getBoundingClientRect();
+      const settings = node.querySelector('#settings').getBoundingClientRect();
+      return {text: node.innerText.trim(), children: [...node.children].map(child => child.id),
+        label: button.getAttribute('aria-label'), pressed: button.getAttribute('aria-pressed'),
+        icon: button.querySelectorAll('svg').length, rightOfSettings: bounds.left > settings.right};
+    })()""")
+    assert footer["text"] == "Settings"
+    assert footer["children"] == ["settings", "theme-toggle"]
+    assert footer["label"] == "Switch to dark mode" and footer["pressed"] == "false"
+    assert footer["icon"] == 1 and footer["rightOfSettings"]
+    assert page.eval("document.querySelector('#side #service, #side #service-wrap')") is None
+
+    ui.click(page, "#theme-toggle")
+    page.wait_for("document.documentElement.dataset.theme === 'dark'")
+    assert page.eval("api('/api/state').then(s => s.theme)") == "dark"
+    assert page.eval("$('theme-toggle').getAttribute('aria-pressed') === 'true' && "
+                     "$('theme-toggle').getAttribute('aria-label') === 'Switch to light mode'")
+    ui.click(page, "#theme-toggle")
+    page.wait_for("document.documentElement.dataset.theme === 'light'")
+    assert page.eval("api('/api/state').then(s => s.theme)") == "light"
+
+
 def test_the_window_edges_are_not_drag_regions_under_an_open_dialog_or_menu(page):
     # macOS works the drag regions out from the page under a dialog, and they win over it: Settings' close button,
     # over the header in a window 800 points tall, moved the window instead of closing Settings
@@ -674,8 +742,8 @@ def test_working_sessions_stay_together_when_another_finishes_or_is_reviewed(pag
 
 
 def test_models_rows_wear_brand_marks_and_keep_lesser_actions_out_of_sight(page):
-    from freehand import connections
-    from freehand.runtime import auth, providers
+    from ultimateharness import connections
+    from ultimateharness.runtime import auth, providers
     auth.Store().set_api_key("OPENROUTER_API_KEY", "fixture-only")
     connections.mutate({"operation": "save", "name": "OpenRouter", "default": True, "config": {
         "provider": providers.CHAT, "api_base": "https://openrouter.ai/api/v1", "api_key_env": "OPENROUTER_API_KEY",
@@ -686,7 +754,7 @@ def test_models_rows_wear_brand_marks_and_keep_lesser_actions_out_of_sight(page)
     assert page.eval("[...document.querySelectorAll('#dialog .svc-mark')]"
                      ".every(m => !m.style.getPropertyValue('--tint'))")
     # every service offered has a mark to show under the name the icon catalog gives it: none is left a letter
-    from freehand import modelicons
+    from ultimateharness import modelicons
     assert modelicons.icon_for(page.eval("serviceBrand('copilot')")) == "githubcopilot"
     # make default waits for the row to be pointed at or reached by keyboard
     hidden = page.eval("[...document.querySelectorAll('#dialog .model-conn .reveal')]"
@@ -697,9 +765,9 @@ def test_models_rows_wear_brand_marks_and_keep_lesser_actions_out_of_sight(page)
 
 
 def test_a_newcomer_adds_a_service_by_picking_it_and_pasting_its_key(page, monkeypatch):
-    from freehand import connections
-    from freehand.runtime import auth
-    monkeypatch.setattr("freehand.ui._fetch_models", lambda cfg: [])
+    from ultimateharness import connections
+    from ultimateharness.runtime import auth
+    monkeypatch.setattr("ultimateharness.ui._fetch_models", lambda cfg: [])
     page.eval("void openSettings('account')")
     # nothing works yet: what new conversations would use says so, and the services are there to pick from
     page.wait_for("Boolean(document.querySelector('#dialog .service-tile[data-service=openai]'))")
@@ -726,9 +794,9 @@ def test_a_local_server_and_a_custom_endpoint_are_really_connected(page, monkeyp
     it; a custom endpoint keeps its address, protocol and key, the key under a variable of its own."""
     import http.server
     import threading
-    from freehand import ui as model_ui
-    from freehand import connections
-    from freehand.runtime import auth
+    from ultimateharness import ui as model_ui
+    from ultimateharness import connections
+    from ultimateharness.runtime import auth
 
     class Models(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
@@ -785,8 +853,8 @@ def test_a_local_server_and_a_custom_endpoint_are_really_connected(page, monkeyp
 
 
 def test_a_gateway_is_not_taken_for_the_service_its_endpoint_once_named(page):
-    from freehand import session as settings
-    from freehand.runtime import providers
+    from ultimateharness import session as settings
+    from ultimateharness.runtime import providers
     for key, value in {"provider": providers.CHAT, "api_base": "https://openrouter.ai/api/v1",
                        "api_key_env": "OPENROUTER_API_KEY", "model": "acme-dev-anthropic-claude-opus-5-5",
                        "gateway": {"api_base": "http://127.0.0.1:9/v1", "api_key_env": "GATEWAY_API_KEY"}}.items():

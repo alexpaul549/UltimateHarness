@@ -5,7 +5,7 @@ import json
 
 import browser_ui as ui
 import test_web_timeline as timeline
-from freehand import session
+from ultimateharness import session
 
 page = timeline.page
 SWITCH = "#dialog .progress-setting .switch"
@@ -111,7 +111,7 @@ def test_old_service_explains_restart_instead_of_showing_an_unsupported_switch(p
     page.wait_for("document.querySelector('.progress-setting')?.textContent.includes('重启本地服务')")
     assert page.eval(f"document.querySelector('{SWITCH}')") is None
     assert page.eval("progressWrites") == []
-    assert "freehand web" in page.eval("document.querySelector('.progress-setting').textContent")
+    assert "ultimateharness web" in page.eval("document.querySelector('.progress-setting').textContent")
 
 
 def test_desktop_restart_is_explicit_and_failure_stays_visible_above_settings(page):

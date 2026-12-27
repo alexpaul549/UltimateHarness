@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from freehand.runtime import auth, providers
+from ultimateharness.runtime import auth, providers
 from test_runtime import reply, serve
 
 

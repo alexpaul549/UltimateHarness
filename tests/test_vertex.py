@@ -12,9 +12,9 @@ import pytest
 
 from fake_providers import FakeAnthropic, FakeChat, text
 from fakes import load_runtime, make_session, meta
-from freehand import cli, connections, server, session, ui
-from freehand.runtime import auth, providers
-from freehand.workbench import WorkbenchError
+from ultimateharness import cli, connections, server, session, ui
+from ultimateharness.runtime import auth, providers
+from ultimateharness.workbench import WorkbenchError
 
 ROOT = "/v1/projects/my-project/locations/global"
 
@@ -92,7 +92,7 @@ def test_no_sign_in_or_a_revoked_one_asks_for_gcloud_and_an_unreachable_google_i
         auth.google_token()
     assert auth._google == {}                                    # read again once it is renewed
     monkeypatch.setitem(sys.modules, "google", None)
-    with pytest.raises(auth.NeedLogin, match=r"freehand-ai\[vertex\]"):
+    with pytest.raises(auth.NeedLogin, match="optional sign-in library"):
         auth.google_token()
 
 
@@ -141,7 +141,7 @@ def test_without_the_library_or_with_a_project_that_cannot_be_nothing_changes(tm
     monkeypatch.setattr(sys, "stdin", io.StringIO(""))
     monkeypatch.setattr(auth, "google_installed", lambda: False)
     assert login("vertex", "--project", "my-project") == 1
-    assert "pip install 'freehand-ai[vertex]'" in capsys.readouterr().err
+    assert "Vertex AI needs its optional sign-in library" in capsys.readouterr().err
     monkeypatch.setattr(auth, "google_installed", lambda: True)
     for project in ("", "evil.com/x", "My_Project", "1project"):
         assert login("vertex", *([f"--project={project}"] if project else [])) == 1

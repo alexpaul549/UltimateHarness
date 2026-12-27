@@ -5,8 +5,8 @@ import os
 import io
 from rich.console import Console
 
-from freehand import hooks, session, ui, usercommands
-from freehand.runtime import agent as rt, auth
+from ultimateharness import hooks, session, ui, usercommands
+from ultimateharness.runtime import agent as rt, auth
 
 
 def test_commands_come_from_files_skills_and_freehand_and_expand_with_their_arguments(tmp_path, isolated_home):

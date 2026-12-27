@@ -16,7 +16,7 @@ from prompt_toolkit.utils import get_cwidth
 from fakes import FakeResponses, say
 from repl_driver import Driver, wait_until
 from test_terminal import Sized, plain
-from freehand import hooks, session, style, tui
+from ultimateharness import hooks, session, style, tui
 
 
 def _command(script: Path) -> str:

@@ -33,7 +33,7 @@ class DemoClient(Client):
 
 
 async def check(root: Path):
-    from freehand import session
+    from ultimateharness import session
     os.environ["FREEHAND_HOME"] = str(root / "home")
     work = root / "work"
     work.mkdir()

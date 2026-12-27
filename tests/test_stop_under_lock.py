@@ -14,9 +14,9 @@ from rich.console import Console
 
 from fakes import FakeResponses, call, say, transcript
 from repl_driver import wait_until
-from freehand import server, session, ui
-from freehand.runtime import auth, osutil
-from freehand.runtime.agent import Agent, SessionBusy
+from ultimateharness import server, session, ui
+from ultimateharness.runtime import auth, osutil
+from ultimateharness.runtime.agent import Agent, SessionBusy
 
 
 def journal(d):

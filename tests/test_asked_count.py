@@ -1,7 +1,7 @@
 """Counting the person's turns for the next message number must agree with the timeline."""
 import json
 
-from freehand import control, export, session
+from ultimateharness import control, export, session
 
 
 def append_journal(d, *events):

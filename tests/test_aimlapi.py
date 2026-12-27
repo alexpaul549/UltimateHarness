@@ -9,8 +9,8 @@ import pytest
 
 from fake_providers import FakeChat
 from fakes import load_runtime, make_session, meta
-from freehand import cli, connections, modelicons, server, session
-from freehand.runtime import auth, providers
+from ultimateharness import cli, connections, modelicons, server, session
+from ultimateharness.runtime import auth, providers
 
 KEY = "aimlapi-key-never-shown"
 

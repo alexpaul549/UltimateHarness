@@ -9,7 +9,7 @@ import pytest
 
 import test_web_e2e as e2e
 from fakes import FakeResponses, call, say
-from freehand import server, session
+from ultimateharness import server, session
 from repl_driver import wait_until
 
 chrome_page = e2e.chrome_page

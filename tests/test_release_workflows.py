@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from freehand import __version__
+from ultimateharness import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"

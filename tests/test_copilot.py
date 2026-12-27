@@ -11,10 +11,10 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-import freehand
-from freehand import cli, connections, copilot_bridge, session, ui
-from freehand.runtime import auth, copilot, providers
-from freehand.runtime.agent import Agent
+import ultimateharness
+from ultimateharness import cli, connections, copilot_bridge, session, ui
+from ultimateharness.runtime import auth, copilot, providers
+from ultimateharness.runtime.agent import Agent
 from fakes import make_session, meta, transcript
 
 
@@ -58,10 +58,10 @@ def test_login_default_models_logout_without_copying_tokens(monkeypatch, capsys,
 
 
 def test_missing_sdk_or_auth_has_actionable_error(monkeypatch):
-    assert "freehand login copilot" in session.credentials_problem({"provider": "copilot"})
+    assert "ultimateharness login copilot" in session.credentials_problem({"provider": "copilot"})
     monkeypatch.setattr(copilot, "available", lambda: False)
-    assert "Python 3.11+" in session.credentials_problem({"provider": "copilot"})
-    with pytest.raises(copilot.CopilotError, match="Install Copilot"):
+    assert "Python 3.11 or later" in session.credentials_problem({"provider": "copilot"})
+    with pytest.raises(copilot.CopilotError, match="Install the UltimateHarness Copilot integration"):
         copilot.Bridge().request("status")
 
 
@@ -340,7 +340,7 @@ def packaged_app(monkeypatch, tmp_path, launcher, answer):
 
 @pytest.mark.parametrize("launcher", ["#!{python}\n", "#!/bin/sh\n'''exec' \"{python}\" \"$0\" \"$@\"\n"])
 def test_packaged_app_runs_the_adapter_on_the_installed_sdk(monkeypatch, tmp_path, launcher):
-    python, checks = packaged_app(monkeypatch, tmp_path, launcher, freehand.__version__)
+    python, checks = packaged_app(monkeypatch, tmp_path, launcher, ultimateharness.__version__)
     assert copilot.available() and copilot.interpreter() == python
     assert len(checks) == 1                             # a found installation is not asked again
     started = []
@@ -352,12 +352,12 @@ def test_packaged_app_runs_the_adapter_on_the_installed_sdk(monkeypatch, tmp_pat
     monkeypatch.setattr(copilot.subprocess, "Popen", start)
     with pytest.raises(copilot.CopilotError, match="Could not start"):
         copilot.Bridge().start()
-    assert started == [[python, "-I", "-u", "-c", copilot.pylaunch.BOOT, "freehand.copilot_bridge"]]
+    assert started == [[python, "-I", "-u", "-c", copilot.pylaunch.BOOT, "ultimateharness.copilot_bridge"]]
 
 
 @pytest.mark.parametrize("answer,expected", [
-    ("", "Install Copilot support"),
-    ("0.0.1", "is version 0.0.1, but this app is .* uv tool upgrade freehand-ai"),
+    ("", "Install the UltimateHarness Copilot integration"),
+    ("0.0.1", "is version 0.0.1, but this app is .* same version as the desktop app"),
     ("999.0.0", "is version 999.0.0, but this app is .* Update the desktop app"),
 ])
 def test_packaged_app_without_a_matching_sdk_says_what_to_do(monkeypatch, tmp_path, answer, expected):
@@ -368,19 +368,19 @@ def test_packaged_app_without_a_matching_sdk_says_what_to_do(monkeypatch, tmp_pa
 
 
 def test_packaged_app_looks_past_an_installation_of_another_version(monkeypatch, tmp_path):
-    python, _ = packaged_app(monkeypatch, tmp_path, "#!{python}\n", freehand.__version__)
+    python, _ = packaged_app(monkeypatch, tmp_path, "#!{python}\n", ultimateharness.__version__)
     old = tmp_path / "old" / "python"
     old.parent.mkdir()
     old.write_text("")
     (old.parent / "freehand").write_text(f"#!{old}\n")
     monkeypatch.setattr(copilot, "INSTALL_DIRS", (str(old.parent), str(tmp_path / "bin")))
     monkeypatch.setattr(copilot.subprocess, "run", lambda command, **kwargs: subprocess.CompletedProcess(
-        command, 0, stdout="0.0.1" if command[0] == str(old) else freehand.__version__))
+        command, 0, stdout="0.0.1" if command[0] == str(old) else ultimateharness.__version__))
     assert copilot.interpreter() == python
 
 
 def test_desktop_ignores_project_path_and_relative_interpreters(monkeypatch, tmp_path):
-    python, checks = packaged_app(monkeypatch, tmp_path, "#!{python}\n", freehand.__version__)
+    python, checks = packaged_app(monkeypatch, tmp_path, "#!{python}\n", ultimateharness.__version__)
     monkeypatch.setattr(copilot, "INSTALL_DIRS", ())
     assert not copilot.available() and not checks  # even an absolute project directory can be on PATH
     monkeypatch.chdir(tmp_path)
@@ -406,13 +406,13 @@ def test_desktop_shares_one_probe_budget_and_does_not_restart_for_hint(monkeypat
         raise subprocess.TimeoutExpired(command, timeout)
 
     monkeypatch.setattr(copilot.subprocess, "run", run)
-    with pytest.raises(copilot.CopilotError, match="Install Copilot"):
+    with pytest.raises(copilot.CopilotError, match="Install the UltimateHarness Copilot integration"):
         copilot.Bridge().start()
     assert timeouts == [5, 3]
 
 
 def test_packaged_app_notices_that_the_installation_changed(monkeypatch, tmp_path):
-    python, checks = packaged_app(monkeypatch, tmp_path, "#!{python}\n", freehand.__version__)
+    python, checks = packaged_app(monkeypatch, tmp_path, "#!{python}\n", ultimateharness.__version__)
     now = [1000.0]
     monkeypatch.setattr(copilot.time, "monotonic", lambda: now[0])
     assert copilot.interpreter() == python and copilot.interpreter() == python
@@ -1207,7 +1207,7 @@ if importlib.util.find_spec("copilot") is None:
     sys.exit(77)
 sys.path.insert(0, sys.argv[1])
 from copilot.session_events import SessionEvent
-from freehand import copilot_bridge
+from ultimateharness import copilot_bridge
 
 def make_event(kind, data, **extra):
     return SessionEvent.from_dict({

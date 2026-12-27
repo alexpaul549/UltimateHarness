@@ -19,8 +19,8 @@ from rich.console import Console
 from rich.text import Text
 
 from fakes import FakeResponses, say
-from freehand import session, style, tui, ui
-from freehand.terminal_theme import ColorParser, TerminalTheme
+from ultimateharness import session, style, tui, ui
+from ultimateharness.terminal_theme import ColorParser, TerminalTheme
 from pty_driver import Pty, environment
 from repl_driver import Driver, wait_until
 

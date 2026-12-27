@@ -7,8 +7,8 @@ import pytest
 
 from browser_ui import click, key, review_screenshots
 from fakes import FakeResponses
-from freehand import inputs, server, session
-from freehand.control import ControlError
+from ultimateharness import inputs, server, session
+from ultimateharness.control import ControlError
 from repl_driver import wait_until
 import test_web_e2e as e2e
 import test_workbench as wb

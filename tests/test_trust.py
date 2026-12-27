@@ -9,11 +9,11 @@ import subprocess
 import pytest
 
 from fakes import FakeResponses, call, load_runtime, make_session, say, transcript
-from freehand import cli, session
-from freehand.inputs import FileIndex
-from freehand.runtime import agent as runtime
-from freehand.server import Hub
-from freehand.snapshots import Snapshots
+from ultimateharness import cli, session
+from ultimateharness.inputs import FileIndex
+from ultimateharness.runtime import agent as runtime
+from ultimateharness.server import Hub
+from ultimateharness.snapshots import Snapshots
 
 
 def outputs(h):
@@ -74,7 +74,7 @@ def test_a_trust_entry_edited_by_hand_into_something_else_is_asked_again(tmp_pat
 
 
 def test_the_trust_question_says_there_is_no_sandbox_and_records_the_answer(tmp_path, monkeypatch):
-    from freehand import tui
+    from ultimateharness import tui
     (tmp_path / "sub").mkdir()
     asked = []
     monkeypatch.setattr(tui, "select", lambda title, rows, **kw: asked.append((title, rows, kw.get("subtitle"))) or 1)

@@ -17,7 +17,7 @@ from pathlib import Path
 # shutdown() waits for this poll; idle fake servers must not add half a second to each test.
 SERVER_POLL_INTERVAL = 0.02
 
-PKG = Path(__file__).resolve().parents[1] / "src" / "freehand"
+PKG = Path(__file__).resolve().parents[1] / "src" / "ultimateharness"
 RUNTIME = PKG / "runtime"
 PROMPT = PKG / "prompt.md"
 TEST_PRICING = {"input": 1e-5, "cached_input": 1e-6, "output": 5e-5}

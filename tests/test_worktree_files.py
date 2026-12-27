@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 import pytest
 
-from freehand import control, server, session, workbench
+from ultimateharness import control, server, session, workbench
 from browser_ui import click, review_screenshots
 from repl_driver import wait_until
 from test_gitflow import repo

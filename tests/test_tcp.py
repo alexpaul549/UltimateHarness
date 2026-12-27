@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, Mock
 
 import pytest
 
-from freehand.runtime import tcp, wsclient
+from ultimateharness.runtime import tcp, wsclient
 
 
 @pytest.fixture

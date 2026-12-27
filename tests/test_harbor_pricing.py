@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from fakes import PKG, TEST_PRICING
-from freehand.runtime.agent import Agent
+from ultimateharness.runtime.agent import Agent
 
 
 @pytest.fixture

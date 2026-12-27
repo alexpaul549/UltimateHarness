@@ -7,7 +7,7 @@ import re
 import pytest
 
 from fakes import FakeResponses, call, say
-from freehand import cli, session
+from ultimateharness import cli, session
 
 BIG = "resume-window-big"
 SMALL = "resume-window-small"
@@ -75,7 +75,7 @@ class _Terminal:
 
 
 def test_interactive_resume_with_model_takes_the_new_models_window(tmp_path, monkeypatch, two_windows):
-    from freehand import ui
+    from ultimateharness import ui
 
     monkeypatch.chdir(tmp_path)
     d = session.create(tmp_path, interactive=True, overrides={"model": BIG})
@@ -161,7 +161,7 @@ def test_print_resume_repeating_same_model_preserves_explicit_effort(tmp_path, m
 
 
 def test_interactive_resume_repeating_same_model_preserves_explicit_effort(tmp_path, monkeypatch, two_windows):
-    from freehand import ui
+    from ultimateharness import ui
 
     monkeypatch.chdir(tmp_path)
     session.save_setting("model_options", {

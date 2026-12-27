@@ -15,8 +15,8 @@ import time
 
 import pytest
 
-from freehand import cli, session, ui
-from freehand.runtime import auth
+from ultimateharness import cli, session, ui
+from ultimateharness.runtime import auth
 from repl_driver import Driver, wait_until
 import test_connections as conn
 import test_workbench as wb

@@ -209,7 +209,7 @@ Claude Sonnet 5.5(Claude Code 41.6% 대 34.9%), DeepSeek V4.1 Flash(DeepSeek Har
 모델에 사용자용 명령 설명을 요청하지 않습니다. 진행 상황 안내와 후속 질문 제안은 기본적으로 꺼져 있습니다.
 
 - **Harbor 기반 벤치마크:** 내장 [Harbor 어댑터](docs/benchmarks.md#using-harbor)를 사용하세요.
-- **기타 평가 프레임워크:** 작업 환경에서 [Freehand 런타임](src/freehand/runtime/)을 직접 실행하세요.
+- **기타 평가 프레임워크:** 작업 환경에서 [Freehand 런타임](src/ultimateharness/runtime/)을 직접 실행하세요.
   기본 Responses API를 사용할 때는 Python 3.9 이상과 표준 라이브러리만 있으면 됩니다.
 - **간단한 자동화:** `freehand -p`를 사용하면 로컬 설정을 유지하면서 비대화형으로 실행할 수 있습니다.
 

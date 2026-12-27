@@ -24,8 +24,8 @@ from rich.console import Console
 from rich.text import Text
 
 from fakes import FakeResponses, call, say
-from freehand import inputs, session, style, tui, ui
-from freehand.runtime import agent as runtime
+from ultimateharness import inputs, session, style, tui, ui
+from ultimateharness.runtime import agent as runtime
 from repl_driver import Driver, wait_until
 
 DARK = style.PALETTES["dark"]
@@ -408,7 +408,7 @@ def test_esc_leaves_the_key_question_at_once():
 def test_status_names_the_key_in_use_the_way_the_credentials_list_does(tmp_path, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("GATEWAY_KEY", raising=False)
-    from freehand.runtime import auth
+    from ultimateharness.runtime import auth
     auth.Store().set_api_key("GATEWAY_KEY", "sk-gw-test")
     auth.Store().set_api_key("ANTHROPIC_API_KEY", "sk-ant-test")
     d = session.create(tmp_path, interactive=True, overrides={
@@ -686,7 +686,7 @@ def test_vim_keys_in_the_input(tmp_path):
 
 
 def test_search_measures_dense_matches_in_one_pass(monkeypatch):
-    from freehand import tui
+    from ultimateharness import tui
 
     log = tui.ScreenLog()
     text = "界aA" * 100
@@ -796,7 +796,7 @@ def test_resume_lists_this_folder_then_every_folder_and_renames_and_deletes(tmp_
 
 
 def test_commands_of_your_own_are_in_the_menu_and_send_their_text(tmp_path):
-    from freehand.runtime import auth
+    from ultimateharness.runtime import auth
     (auth.home() / "commands").mkdir(parents=True)
     (auth.home() / "commands" / "explain.md").write_text("---\ndescription: explain a file\n---\n"
                                                          "Explain $ARGUMENTS to me simply.\n")

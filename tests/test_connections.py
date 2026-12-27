@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from freehand import connections, session, ui
-from freehand.runtime import auth
+from ultimateharness import connections, session, ui
+from ultimateharness.runtime import auth
 import test_workbench as wb
 
 client = wb.client

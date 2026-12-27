@@ -203,7 +203,7 @@ Harness 以及同样只用 bash 的 mini-swe-agent。在同一批机器、同一
 但不要求模型生成面向用户的命令描述。交互式进度汇报和下一句建议默认关闭。
 
 - **基于 Harbor 的基准测试：** 使用内置的 [Harbor 适配器](docs/benchmarks.md#using-harbor)。
-- **其他评测框架：** 在任务环境中直接运行 [Freehand Runtime](src/freehand/runtime/)。使用默认的 Responses API 时，
+- **其他评测框架：** 在任务环境中直接运行 [Freehand Runtime](src/ultimateharness/runtime/)。使用默认的 Responses API 时，
   仅需 Python 3.9+ 和标准库。
 - **简单自动化：** 使用 `freehand -p` 进行非交互式执行，同时保留本地配置。
 

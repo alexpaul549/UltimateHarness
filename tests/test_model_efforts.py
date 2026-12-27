@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from freehand import cli, modelmetadata, session, ui
-from freehand.runtime import auth, providers
+from ultimateharness import cli, modelmetadata, session, ui
+from ultimateharness.runtime import auth, providers
 from test_provider_conformance import _dummy_agent
 import test_workbench as wb
 

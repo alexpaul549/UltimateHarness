@@ -18,10 +18,10 @@ from pathlib import Path
 import pytest
 
 from fakes import FakeResponses, call, make_session, say, transcript
-from freehand import cli, hooks, mcp, server, session, stats
-from freehand.runtime import agent as runtime
-from freehand.runtime import osutil, shellenv, wsclient
-from freehand.snapshots import Snapshots
+from ultimateharness import cli, hooks, mcp, server, session, stats
+from ultimateharness.runtime import agent as runtime
+from ultimateharness.runtime import osutil, shellenv, wsclient
+from ultimateharness.snapshots import Snapshots
 
 
 # ---- 1. Environment policy and folder trust ------------------------------------------------------------------------ #

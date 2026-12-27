@@ -44,15 +44,15 @@ def use_system_libraries():
 
 use_system_libraries()
 if sys.argv[1:2] == ["__terminal__"]:
-    from freehand.terminal_child import main
+    from ultimateharness.terminal_child import main
     main()
 elif sys.argv[1:2] == ["__acp_mcp__"]:              # a session MCP worker of `freehand acp` (acp_mcp.Slot)
-    from freehand.acp_mcp import main
+    from ultimateharness.acp_mcp import main
     main()
 else:
     ca_file = system_ca_file()
     if ca_file:
         os.environ["SSL_CERT_FILE"] = ca_file
 
-    from freehand.cli import main
+    from ultimateharness.cli import main
     raise SystemExit(main())

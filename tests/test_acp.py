@@ -13,8 +13,8 @@ import time
 import pytest
 
 from fakes import FakeResponses, call, say
-from freehand import export, session
-from freehand.runtime.agent import Agent
+from ultimateharness import export, session
+from ultimateharness.runtime.agent import Agent
 
 pytestmark = pytest.mark.skipif(os.name == "nt", reason="ACP is not available on Windows yet")
 
@@ -474,7 +474,7 @@ def test_a_client_that_does_not_read_stdout_cannot_hold_the_agent_open():
 
 def test_a_prompt_another_process_took_first_is_reported_as_not_sent(tmp_path):
     import fcntl
-    from freehand import acp, control
+    from ultimateharness import acp, control
     srv = FakeResponses([[say("sent the second time")]])
     configure(srv)
     out = []
@@ -516,7 +516,7 @@ def test_a_prompt_another_process_took_first_is_reported_as_not_sent(tmp_path):
 
 
 def test_a_sender_waiting_for_room_is_released_when_the_client_stops_reading(monkeypatch):
-    from freehand import acp
+    from ultimateharness import acp
     read_end, write_end = os.pipe()                    # a client that never reads: the pipe fills, then nothing moves
     monkeypatch.setattr(sys, "stdout", os.fdopen(write_end, "w"))
     monkeypatch.setattr(acp.Stdio, "STALL_S", .3)
@@ -538,7 +538,7 @@ def test_a_sender_waiting_for_room_is_released_when_the_client_stops_reading(mon
 @pytest.mark.parametrize("event", ["retry", "transport_fallback"])
 def test_retry_notice_separates_repeated_partial_text_without_echoing_errors(tmp_path, event):
     from types import SimpleNamespace
-    from freehand.acp import Conversation
+    from ultimateharness.acp import Conversation
     messages = []
     ctl = SimpleNamespace(dir=tmp_path, listeners=[])
     conv = Conversation(ctl, None, messages.append)

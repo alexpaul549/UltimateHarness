@@ -10,7 +10,7 @@ import pytest
 
 import fake_ws
 import fakes
-from freehand.runtime import providers
+from ultimateharness.runtime import providers
 from fakes import (FakeAuth, FakeResponses, call, say, load_runtime, make_session, meta, send_json, send_sse,
                    signed_in_store, stream_events)
 from test_runtime import serve
@@ -232,7 +232,7 @@ def test_signed_out_run_stops_with_a_login_hint(tmp_path, isolated_home):
         srv.close()
     assert not srv.requests
     m = meta(h)
-    assert m["status"] == "error" and "run `freehand login`" in m["finish_summary"]
+    assert m["status"] == "error" and "run `ultimateharness login`" in m["finish_summary"]
 
 
 def test_a_stream_without_content_type_is_read_as_a_stream(tmp_path):
@@ -290,7 +290,7 @@ def test_an_https_request_reaches_the_network_on_every_python():
     # the handler itself (Python 3.12 removed what it once passed on: every HTTPS call failed there).
     import socket
     import urllib.error
-    from freehand.runtime import providers
+    from ultimateharness.runtime import providers
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]

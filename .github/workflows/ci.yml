@@ -43,7 +43,7 @@ jobs:
       - run: uv sync --locked --extra dev --python 3.10
       - run: uv run --no-sync pyflakes src tests .github/scripts
       - name: Check JS syntax
-        run: for file in desktop/*.js src/freehand/web/*.js; do node --check "$file"; done
+        run: for file in desktop/*.js src/ultimateharness/web/*.js; do node --check "$file"; done
       - name: Validate workflow syntax and expressions
         working-directory: ${{ runner.temp }}
         run: |
@@ -171,7 +171,7 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: |
           uv run --no-project --python 3.9 python -I -c "
-          import sys; sys.path.insert(0, 'src/freehand/runtime')
+          import sys; sys.path.insert(0, 'src/ultimateharness/runtime')
           import agent, providers, auth, shellenv, osutil, wsclient, calltrace
           print('runtime imports on', sys.version.split()[0])"
 

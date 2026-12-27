@@ -34,8 +34,8 @@ uv run pytest -q tests/test_server.py tests/test_brand_assets.py
 uv run pyflakes src tests .github/scripts
 ```
 
-The Python server serves the plain JavaScript application in `src/freehand/web/` directly; no frontend build step is
-needed. Electron packaging needs Node 22.12+; platform-specific instructions are in
+The Python server serves the plain JavaScript application in `src/ultimateharness/web/` directly; no frontend build step
+is needed. Electron packaging needs Node 22.12+; platform-specific instructions are in
 [`desktop/README.md`](desktop/README.md).
 
 ## Project origin and license

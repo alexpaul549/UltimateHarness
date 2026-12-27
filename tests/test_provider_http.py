@@ -12,8 +12,8 @@ import pytest
 
 from fake_providers import FakeChat, _Server
 from fakes import FakeResponses, make_session, meta, say, send_json
-from freehand import __version__, cli
-from freehand.runtime import agent as runtime, auth, providers
+from ultimateharness import __version__, cli
+from ultimateharness.runtime import agent as runtime, auth, providers
 
 
 @pytest.mark.parametrize("provider", ["openai-chat", "openai-responses"])

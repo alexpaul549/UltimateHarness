@@ -9,9 +9,9 @@ from rich.console import Console
 from fake_providers import FakeAnthropic, FakeChat, text, tool_use
 from fakes import FakeResponses, call, say
 from test_progress_updates import agent, fake
-from freehand import ui
-from freehand.control import doing
-from freehand.runtime.agent import tool_specs
+from ultimateharness import ui
+from ultimateharness.control import doing
+from ultimateharness.runtime.agent import tool_specs
 
 
 def test_interactive_protocol_requires_description_and_returns_fresh_specs():

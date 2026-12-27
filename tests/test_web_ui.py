@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 import pytest
 
-from freehand import server
+from ultimateharness import server
 import test_web_e2e as e2e
 import test_web_files as files
 from test_web_math import markdown

@@ -13,7 +13,7 @@ import urllib.request
 import pytest
 
 from fakes import FakeAuth, signed_in_store
-from freehand.runtime import auth
+from ultimateharness.runtime import auth
 
 
 @pytest.fixture()
@@ -49,7 +49,7 @@ def test_first_sign_in_registers_and_stores_credentials_privately(fake_auth, iso
 
     assert first and acct["client_id"] == "oaiapp_test" and acct["email"] == "dev@example.com"
     assert acct["plan_usage"] is True and store.has_login()
-    assert seen["client_id"] == "dynamic_agent_client" and seen["agent_name_hint"] == "Freehand"
+    assert seen["client_id"] == "dynamic_agent_client" and seen["agent_name_hint"] == "UltimateHarness"
     assert seen["ext_agent_host_id"].startswith("urn:uuid:") and seen["ext_agent_host_id"] == store.host_id()
     assert seen["scope"].split() == ["openid", "profile", "email", "offline_access", "resource.invoke",
                                      "chatgpt.tokens.use.direct"]
@@ -158,7 +158,7 @@ def test_list_models_shows_only_listed_plan_models_and_reads_api_key_lists(fake_
 
 
 def test_a_chatgpt_sign_in_is_never_sent_to_another_address_or_over_a_named_key(monkeypatch):
-    from freehand.runtime import agent as agent_mod
+    from ultimateharness.runtime import agent as agent_mod
     monkeypatch.setattr(auth.Store, "has_login", lambda self: True)
     monkeypatch.setenv("FAKEKEY", "k")
     resp = {"provider": "openai-responses", "auth": "auto"}
@@ -201,4 +201,22 @@ def test_home_keeps_existing_freehand_data_usable(tmp_path, monkeypatch):
     (legacy / "config.json").write_text('{"provider":"openai-responses"}', encoding="utf-8")
     (legacy / "sessions").mkdir()
 
-    assert auth.home() == legacy
+    current = tmp_path / ".ultimateharness"
+    assert auth.home() == current
+    assert not legacy.exists()
+    assert (current / "config.json").read_text(encoding="utf-8") == '{"provider":"openai-responses"}'
+    assert (current / "sessions").is_dir()
+
+
+def test_home_prefers_current_data_without_overwriting_either_home(tmp_path, monkeypatch):
+    monkeypatch.delenv("FREEHAND_HOME", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    current, legacy = tmp_path / ".ultimateharness", tmp_path / ".freehand"
+    current.mkdir()
+    legacy.mkdir()
+    (current / "config.json").write_text('{"current":true}', encoding="utf-8")
+    (legacy / "config.json").write_text('{"legacy":true}', encoding="utf-8")
+
+    assert auth.home() == current
+    assert (current / "config.json").read_text(encoding="utf-8") == '{"current":true}'
+    assert (legacy / "config.json").read_text(encoding="utf-8") == '{"legacy":true}'

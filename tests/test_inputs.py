@@ -9,7 +9,7 @@ import pytest
 from prompt_toolkit.document import Document
 
 from fakes import FakeResponses, say
-from freehand import inputs, session
+from ultimateharness import inputs, session
 from repl_driver import Driver, wait_until
 
 # A backslash is part of a file's name on POSIX and always a separator on Windows; WSL is Linux.
@@ -365,7 +365,7 @@ def test_an_image_path_in_a_message_is_attached(tmp_path):
 
 
 def test_menu_in_the_middle_of_a_message_offers_skills_only(tmp_path):
-    from freehand import tui
+    from ultimateharness import tui
     area = tui.InputArea.__new__(tui.InputArea)
     area.commands = {"/model": "m", "/deploy": "ship"}
     area.skills = ["/deploy", "/debug"]

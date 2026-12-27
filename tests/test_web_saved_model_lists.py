@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from freehand import session, ui
+from ultimateharness import session, ui
 import test_connections as conn
 import test_web_e2e as e2e
 import test_workbench as wb

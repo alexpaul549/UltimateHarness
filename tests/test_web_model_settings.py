@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from freehand import session, ui
-from freehand.runtime import auth
+from ultimateharness import session, ui
+from ultimateharness.runtime import auth
 import test_web_e2e as e2e
 import test_workbench as wb
 from test_web_workbench import start

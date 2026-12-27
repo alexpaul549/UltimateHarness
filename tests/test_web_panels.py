@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from freehand import server
+from ultimateharness import server
 
 WEB = Path(server.__file__).parent / "web"
 

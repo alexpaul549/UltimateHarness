@@ -222,7 +222,7 @@ d'agent et le même prompt système de base que la version interactive, sans dem
 à l'utilisateur. Les messages de progression et les suggestions de questions de suivi sont désactivés par défaut.
 
 - **Benchmarks basés sur Harbor :** Utilisez l'[adaptateur Harbor](docs/benchmarks.md#using-harbor) intégré.
-- **Autres frameworks d'évaluation :** Lancez le [moteur de Freehand](src/freehand/runtime/) directement dans
+- **Autres frameworks d'évaluation :** Lancez le [moteur de Freehand](src/ultimateharness/runtime/) directement dans
   l'environnement de la tâche. Avec l'API Responses par défaut, Python 3.9 ou ultérieur et sa bibliothèque standard
   suffisent.
 - **Automatisation simple :** Utilisez `freehand -p` pour exécuter des tâches sans interaction avec votre configuration

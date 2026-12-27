@@ -1,6 +1,6 @@
 # Running benchmarks
 
-Use the [headless runtime](../src/freehand/runtime/) inside each task environment. If your benchmark uses Harbor,
+Use the [headless runtime](../src/ultimateharness/runtime/) inside each task environment. If your benchmark uses Harbor,
 [the adapter](#using-harbor) sets up the session and collects the results for you. Otherwise, your runner can start
 Freehand directly. Either way, the evaluation framework supplies the task, enforces resource and time limits, and
 scores the result. Freehand runs the agent loop.
@@ -16,8 +16,8 @@ the Freehand CLI. Use the same Freehand revision for the runtime and prompt:
 
 | Session path | Contents |
 | --- | --- |
-| `src/` | The contents of [`src/freehand/runtime/`](../src/freehand/runtime/), including `run.sh` |
-| `prompt.md` | The [base system prompt](../src/freehand/prompt.md) |
+| `src/` | The contents of [`src/ultimateharness/runtime/`](../src/ultimateharness/runtime/), including `run.sh` |
+| `prompt.md` | The [base system prompt](../src/ultimateharness/prompt.md) |
 | `task.md` | The first user message, supplied by your runner |
 | `config.json` | The model, endpoint, working directory and other runtime settings for this trial |
 
@@ -30,8 +30,8 @@ authentication. Keep credentials out of the session files and logs.
 ```bash
 session=$(mktemp -d)
 export FREEHAND_SESSION="$session" FREEHAND_HOME="$session/home"
-cp -R src/freehand/runtime "$session/src"
-cp src/freehand/prompt.md "$session/prompt.md"
+cp -R src/ultimateharness/runtime "$session/src"
+cp src/ultimateharness/prompt.md "$session/prompt.md"
 mkdir "$session/work"
 printf '%s\n' 'Create hello.txt containing hello in the working directory.' > "$session/task.md"
 
@@ -71,8 +71,8 @@ alongside each result. To compare runners, match the task text (including any en
 
 ## Using Harbor
 
-The built-in adapter is `freehand.integrations.harbor:FreehandAgent`. It copies the runtime and prompt into the task
-container, writes `task.md` and `config.json`, and starts the same `src/run.sh` as above. It reports token counts
+The built-in adapter is `ultimateharness.integrations.harbor:FreehandAgent`. It copies the runtime and prompt into the
+task container, writes `task.md` and `config.json`, and starts the same `src/run.sh` as above. It reports token counts
 and cost to Harbor and downloads the session to the `harness/` subdirectory of the trial's agent logs.
 
 Harbor is not a dependency of Freehand. Install it alongside Freehand on the host running the benchmark (Python 3.12+).
@@ -81,7 +81,7 @@ authentication, leave `OPENAI_API_KEY` unset inside the task container.
 
 ```bash
 pip install git+https://github.com/microsoft/FreeHand harbor
-harbor run -p "$TASK_DIR" -a freehand.integrations.harbor:FreehandAgent -m gpt-6-astra \
+harbor run -p "$TASK_DIR" -a ultimateharness.integrations.harbor:FreehandAgent -m gpt-6-astra \
   --ak reasoning_effort=high --ak api_base="$API_BASE"
 ```
 

@@ -4,7 +4,7 @@ import json
 import pytest
 
 from fakes import FakeResponses, call, say
-from freehand import control, session
+from ultimateharness import control, session
 from repl_driver import Driver, wait_until
 
 

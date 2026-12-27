@@ -6,7 +6,7 @@ import json
 import pytest
 
 import test_web_timeline as timeline
-from freehand import session
+from ultimateharness import session
 
 page = timeline.page
 
