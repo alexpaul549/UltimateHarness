@@ -1272,7 +1272,7 @@ def skill_dirs(cwd: Path, project: bool = True) -> dict[Path, str]:
     home = Path.home()
     managed = auth.home().absolute()
     dirs = {}
-    if managed == home / ".freehand":
+    if managed in (home / ".ultimateharness", home / ".freehand"):
         dirs[home / ".agents" / "skills"] = "shared"
     dirs[managed / "skills"] = "freehand"
     if project:

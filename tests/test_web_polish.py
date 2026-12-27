@@ -284,6 +284,7 @@ def test_settings_reads_as_a_preferences_window_of_grouped_rows(page):
     assert page.eval("document.querySelector('#dialog nav button.on').textContent") == "General"
     assert page.eval("document.querySelector('#dialog .page-head h2').textContent") == "General"
     assert page.eval("document.querySelector('#dialog .page-head p').textContent").startswith("How conversations")
+    assert "Freehand" not in page.eval("document.querySelector('#dialog .page-head p').textContent")
     # no bar across the top: the close button floats in the corner, the nav says what the window is
     assert page.eval("document.querySelector('.settings-header')") is None
     assert page.eval("document.querySelector('#dialog .settings-close').getAttribute('aria-label')") == \
@@ -305,6 +306,8 @@ def test_settings_reads_as_a_preferences_window_of_grouped_rows(page):
     # About has the version, and the sidebar no longer does
     page.eval("document.querySelector('#dialog nav button[data-tab=\"about\"]').click()")
     page.wait_for("document.querySelector('#dialog .about-hero')?.textContent.startsWith('UltimateHarness ')")
+    about = page.eval("document.querySelector('#dialog .pane').textContent")
+    assert "Settings" in about and "Conversations" in about and "Freehand" not in about
     assert page.eval("$('about').textContent") == ""
     page.eval("document.querySelector('#dialog .settings-close').click()")
     assert not page.eval("dialog.open")

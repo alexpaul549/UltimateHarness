@@ -4,7 +4,7 @@
 // in the background (`freehand web --background`, which starts one when there is none), and shows its page. The
 // server outlives the app: quitting it, or closing its window, leaves running turns running, and opening it again
 // shows them. The server ends by itself once idle. Sessions, settings and credentials are the terminal's, in
-// ~/.freehand.
+// ~/.ultimateharness (or an existing ~/.freehand home).
 const { app, BrowserWindow, Menu, dialog, ipcMain, shell, nativeImage, nativeTheme, screen } = require("electron");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
@@ -88,6 +88,13 @@ const selectedFolder = () => {
 };
 const lastFolder = () => selectedFolder() || os.homedir();
 const rememberFolder = (folder) => { if (folder === null || isFolder(folder)) remember({ folder }); };
+const dataHome = () => {
+  if (process.env.FREEHAND_HOME) return process.env.FREEHAND_HOME;
+  const home = os.homedir();
+  const current = path.join(home, ".ultimateharness");
+  const legacy = path.join(home, ".freehand");
+  return fs.existsSync(current) || !fs.existsSync(legacy) ? current : legacy;
+};
 
 // Resolves to the page's address and whether a busy older build is still serving it.
 function startServer(bin) {
@@ -456,7 +463,7 @@ async function launchWithRecovery() {
       const chosen = await dialog.showOpenDialog({ title: "Choose the freehand executable", properties: ["openFile"] });
       if (!chosen.canceled && chosen.filePaths[0]) remember({ cli: chosen.filePaths[0] });
     }
-    if (answer.response === 2) await shell.openPath(process.env.FREEHAND_HOME || path.join(os.homedir(), ".freehand"));
+    if (answer.response === 2) await shell.openPath(dataHome());
     if (answer.response === 3) await dialog.showMessageBox({ type: "info", message: "Development installation",
       detail: "To install from a source checkout, run:\n\n" + INSTALL });
   }
