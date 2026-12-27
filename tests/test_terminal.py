@@ -25,8 +25,8 @@ from rich.text import Text
 from fakes import FakeResponses, call, say
 from repl_driver import Driver, wait_until
 from test_mcp import STDIO_SERVER
-from freehand import brand, meter, session, style, tui, ui
-from freehand.runtime import auth, providers
+from ultimateharness import brand, meter, session, style, tui, ui
+from ultimateharness.runtime import auth, providers
 
 DARK, LIGHT = style.PALETTES["dark"], style.PALETTES["light"]
 GROUND = {"dark": "#0B0B0C", "light": "#F5F5F2"}                  # the logo kit's ink and paper
@@ -479,7 +479,7 @@ def test_a_first_start_can_pick_vertex_ai_and_only_its_project_is_asked_for(tmp_
     monkeypatch.setenv("CLOUDSDK_CONFIG", str(gcloud))
     for name in ("GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_CLOUD_PROJECT", "CLOUDSDK_CORE_PROJECT", "GCLOUD_PROJECT"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr("freehand.runtime.auth.google_installed", lambda: True)
+    monkeypatch.setattr("ultimateharness.runtime.auth.google_installed", lambda: True)
     work = tmp_path / "work"
     work.mkdir()
     drv = Session(session.create(work, interactive=True), work)

@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from freehand import mcp
+from ultimateharness import mcp
 
 
 def test_unicode_home_uses_the_short_socket_fallback(monkeypatch):

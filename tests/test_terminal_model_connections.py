@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 
 from fake_providers import FakeChat
-from freehand import connections, session, ui
-from freehand.runtime import copilot
-from freehand.runtime.agent import Agent
+from ultimateharness import connections, session, ui
+from ultimateharness.runtime import copilot
+from ultimateharness.runtime.agent import Agent
 from repl_driver import Driver, wait_until
 
 
@@ -276,7 +276,7 @@ def test_cancelling_slow_discovery_does_not_delay_process_exit():
         import threading
         from pathlib import Path
         sys.path.insert(0, "tests")
-        from freehand import connections, session, tui, ui
+        from ultimateharness import connections, session, tui, ui
         from repl_driver import Driver, wait_until
         from test_terminal_model_connections import saved_connections
         # As conftest does for the tests in this process: stdout is a pipe here, which is no Windows console.

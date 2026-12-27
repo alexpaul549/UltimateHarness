@@ -11,7 +11,7 @@ import pytest
 
 from fake_providers import FakeChat
 from fakes import load_runtime, make_session, meta, transcript
-from freehand.runtime import providers
+from ultimateharness.runtime import providers
 
 
 DATA = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0u0AAAAASUVORK5CYII="

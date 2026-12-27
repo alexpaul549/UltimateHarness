@@ -15,8 +15,8 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from freehand import cli, mcp_oauth, session
-from freehand.runtime import osutil
+from ultimateharness import cli, mcp_oauth, session
+from ultimateharness.runtime import osutil
 
 
 class TestBearerChallenge(unittest.TestCase):

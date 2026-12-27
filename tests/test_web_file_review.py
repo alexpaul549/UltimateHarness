@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 import pytest
 
-from freehand import server
+from ultimateharness import server
 from browser_ui import click, key, review_screenshots
 from repl_driver import wait_until
 import test_web_e2e as e2e

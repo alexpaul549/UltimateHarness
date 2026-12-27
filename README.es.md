@@ -221,8 +221,9 @@ prompt base del sistema que la versión interactiva, pero no pide al modelo que 
 Los avisos de progreso y las sugerencias de seguimiento están desactivados de forma predeterminada.
 
 - **Benchmarks basados en Harbor:** Usa el [adaptador de Harbor](docs/benchmarks.md#using-harbor) integrado.
-- **Otros marcos de evaluación:** Ejecuta el [runtime de Freehand](src/freehand/runtime/) directamente en el entorno de
-  la tarea. Para la API Responses predeterminada solo necesitas Python 3.9 o posterior y su biblioteca estándar.
+- **Otros marcos de evaluación:** Ejecuta el [runtime de Freehand](src/ultimateharness/runtime/) directamente en el
+  entorno de la tarea. Para la API Responses predeterminada solo necesitas Python 3.9 o posterior y su biblioteca
+  estándar.
 - **Automatización sencilla:** Usa `freehand -p` para ejecutar tareas sin interacción con tu configuración local.
 
 Consulta [Ejecución de benchmarks](docs/benchmarks.md) para obtener instrucciones de instalación y configuración.

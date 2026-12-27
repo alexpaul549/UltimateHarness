@@ -10,9 +10,9 @@ import pytest
 
 from fake_providers import FakeAnthropic, text
 from fakes import FakeResponses, load_runtime, make_session, meta, say
-from freehand import cli, connections, server, session
-from freehand.runtime import auth, providers
-from freehand.workbench import WorkbenchError
+from ultimateharness import cli, connections, server, session
+from ultimateharness.runtime import auth, providers
+from ultimateharness.workbench import WorkbenchError
 
 KEY = "azure-key-never-shown"
 

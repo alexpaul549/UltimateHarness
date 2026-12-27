@@ -6,7 +6,7 @@ import time
 import pytest
 
 from fakes import FakeResponses, call, say
-from freehand import session
+from ultimateharness import session
 from repl_driver import Driver, wait_until
 
 
@@ -59,8 +59,8 @@ def test_cli_rapid_interrupt_during_running_command_stays_clean(tmp_path, isolat
 
 def test_windows_without_git_bash_says_what_to_install_instead_of_starting(monkeypatch, capsys, isolated_home):
     import sys
-    from freehand import cli
-    from freehand.runtime import osutil
+    from ultimateharness import cli
+    from ultimateharness.runtime import osutil
 
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(osutil, "find_bash", lambda: None)
@@ -76,8 +76,8 @@ def test_windows_without_git_bash_says_what_to_install_instead_of_starting(monke
 
 def test_windows_with_git_bash_is_not_turned_away_and_acp_says_why_it_cannot_run(monkeypatch, capsys, isolated_home):
     import sys
-    from freehand import cli
-    from freehand.runtime import osutil
+    from ultimateharness import cli
+    from ultimateharness.runtime import osutil
 
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(osutil, "find_bash", lambda: r"C:\Program Files\Git\bin\bash.exe")
@@ -88,7 +88,7 @@ def test_windows_with_git_bash_is_not_turned_away_and_acp_says_why_it_cannot_run
 
 def test_trace_finds_headless_session_in_cwd_and_check_keeps_toplevel_flags(tmp_path, isolated_home, monkeypatch,
                                                                             capsys):
-    from freehand import cli
+    from ultimateharness import cli
 
     monkeypatch.chdir(tmp_path)
     srv = FakeResponses([[say("headless-done")]])

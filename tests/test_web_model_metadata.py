@@ -6,7 +6,7 @@ import json
 import pytest
 
 from browser_ui import review_screenshots
-from freehand import modelmetadata, session, ui
+from ultimateharness import modelmetadata, session, ui
 import test_web_e2e as e2e
 import test_web_model_settings as settings
 import test_workbench as wb

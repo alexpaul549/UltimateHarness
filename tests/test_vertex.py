@@ -12,9 +12,9 @@ import pytest
 
 from fake_providers import FakeAnthropic, FakeChat, text
 from fakes import load_runtime, make_session, meta
-from freehand import cli, connections, server, session, ui
-from freehand.runtime import auth, providers
-from freehand.workbench import WorkbenchError
+from ultimateharness import cli, connections, server, session, ui
+from ultimateharness.runtime import auth, providers
+from ultimateharness.workbench import WorkbenchError
 
 ROOT = "/v1/projects/my-project/locations/global"
 

@@ -7,8 +7,8 @@ import pytest
 
 from fake_ws import FakeResponsesWS
 from fakes import FakeResponses, call, expected_prompt, load_runtime, make_session, say, transcript
-from freehand import cli, session
-from freehand.runtime import auth, providers
+from ultimateharness import cli, session
+from ultimateharness.runtime import auth, providers
 
 MODEL = "gpt-6.3-astra"
 DEADLINE = {"type": "reasoning_deadline", "id": "rd_1", "deadline": "2026-12-08T14:00:00Z", "reason": "activated"}

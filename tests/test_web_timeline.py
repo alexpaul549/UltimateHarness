@@ -8,7 +8,7 @@ import pytest
 
 import test_web_e2e as e2e
 from browser_ui import click, key
-from freehand import server, session
+from ultimateharness import server, session
 
 
 @pytest.fixture()

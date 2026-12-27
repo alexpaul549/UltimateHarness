@@ -13,7 +13,7 @@ import urllib.request
 import pytest
 
 from fakes import FakeAuth, signed_in_store
-from freehand.runtime import auth
+from ultimateharness.runtime import auth
 
 
 @pytest.fixture()
@@ -158,7 +158,7 @@ def test_list_models_shows_only_listed_plan_models_and_reads_api_key_lists(fake_
 
 
 def test_a_chatgpt_sign_in_is_never_sent_to_another_address_or_over_a_named_key(monkeypatch):
-    from freehand.runtime import agent as agent_mod
+    from ultimateharness.runtime import agent as agent_mod
     monkeypatch.setattr(auth.Store, "has_login", lambda self: True)
     monkeypatch.setenv("FAKEKEY", "k")
     resp = {"provider": "openai-responses", "auth": "auto"}

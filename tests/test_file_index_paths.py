@@ -6,8 +6,8 @@ import subprocess
 
 import pytest
 
-from freehand.inputs import FileIndex
-from freehand.server import Hub
+from ultimateharness.inputs import FileIndex
+from ultimateharness.server import Hub
 
 
 def names(*candidates):

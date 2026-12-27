@@ -11,8 +11,8 @@ import argparse
 import pytest
 
 from fakes import FakeAuth, signed_in_store
-from freehand import cli
-from freehand.runtime import auth
+from ultimateharness import cli
+from ultimateharness.runtime import auth
 import test_connections as conn
 import test_workbench as wb
 

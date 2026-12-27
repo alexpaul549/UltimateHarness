@@ -11,7 +11,7 @@ from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 from rich.console import Console
 
-from freehand import ui
+from ultimateharness import ui
 
 
 # A test's work tree holds its FREEHAND_HOME, so every snapshot of a turn also stores the snapshots before it: some

@@ -28,7 +28,7 @@ def test_documentation_allowlist(path):
 
 
 @pytest.mark.parametrize('path', [
-    'src/freehand/ui.py', 'src/freehand/prompt.md', 'desktop/README.md', '.github/workflows/ci.yml',
+    'src/ultimateharness/ui.py', 'src/ultimateharness/prompt.md', 'desktop/README.md', '.github/workflows/ci.yml',
     'tests/test_ci.py', 'pyproject.toml', 'uv.lock', 'AGENTS.md', 'docs/script.py', 'docs/site.js',
     'docs/package.json', 'README.py', 'new-file', '.github/ISSUE_TEMPLATE/build.py', '.github/CODEOWNERS',
     '.github/workflows/bug.yml', '.github/ISSUE_TEMPLATE/other.yml', '.github/PULL_REQUEST_TEMPLATE.py',
@@ -45,7 +45,7 @@ def route(paths, event_name='push', ref='refs/heads/main', workflow='CI', base=B
 @pytest.mark.parametrize('event', ['push', 'pull_request'])
 def test_docs_only_changes_skip_heavy_checks_but_mixed_changes_do_not(event):
     assert not route(['README.md', 'docs/releasing.md'], event_name=event)
-    assert route(['README.md', 'src/freehand/ui.py'], event_name=event)
+    assert route(['README.md', 'src/ultimateharness/ui.py'], event_name=event)
     assert route([], event_name=event)
     for template in ('bug', 'config', 'feature', 'question'):
         path = f'.github/ISSUE_TEMPLATE/{template}.yml'

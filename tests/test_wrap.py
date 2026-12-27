@@ -7,7 +7,7 @@ from rich.markdown import Markdown
 
 import rich._wrap
 
-from freehand import style
+from ultimateharness import style
 
 TEXT = ("刚才我按你的要求执行了 sleep 30; echo done（超时设置为 60 秒），但这个命令还没跑完就被你中断了。"
         "因此这次它并没有输出 done，我目前也没法告诉你它已经完成。如果需要，我可以重新运行一次。")

@@ -11,9 +11,9 @@ import pytest
 
 from fake_providers import FakeChat
 from fakes import FakeResponses, make_session, say, transcript
-from freehand import session
-from freehand.runtime import providers
-from freehand.runtime.agent import Agent
+from ultimateharness import session
+from ultimateharness.runtime import providers
+from ultimateharness.runtime.agent import Agent
 from test_anthropic_images import GIF, JPEG, PNG, WEBP
 
 
@@ -83,8 +83,8 @@ def test_missing_or_invalid_image_does_not_remove_valid_neighbors(tmp_path):
 
 
 def test_fork_and_provider_switch_replay_the_same_snapshot(tmp_path):
-    from freehand.copilot_bridge import history
-    from freehand.runtime import imagefiles
+    from ultimateharness.copilot_bridge import history
+    from ultimateharness.runtime import imagefiles
 
     d = session.create(tmp_path, interactive=True, overrides={"provider": providers.CHAT})
     path = tmp_path / "plot.png"
@@ -210,7 +210,7 @@ def test_old_snapshot_of_an_incomplete_png_is_skipped_on_resume(tmp_path):
 
 def test_drive_paths_are_not_urls_and_file_urls_keep_the_drive(monkeypatch, tmp_path):
     from types import SimpleNamespace
-    from freehand.runtime import imagefiles
+    from ultimateharness.runtime import imagefiles
     monkeypatch.setattr(imagefiles.osutil, 'WINDOWS', True)
     read = []
     def capture(url, *args):
@@ -231,7 +231,7 @@ def test_drive_paths_are_not_urls_and_file_urls_keep_the_drive(monkeypatch, tmp_
 
 def test_storage_refuses_directory_reparse_points_and_retries_replace(tmp_path, monkeypatch):
     from types import SimpleNamespace
-    from freehand.runtime import imagefiles, osutil
+    from ultimateharness.runtime import imagefiles, osutil
     folder = tmp_path / imagefiles.DIRECTORY
     folder.mkdir()
     with monkeypatch.context() as m:

@@ -106,7 +106,7 @@ def windows_test_runner(monkeypatch):
         return
     from prompt_toolkit.output import DummyOutput
 
-    from freehand.runtime import osutil
+    from ultimateharness.runtime import osutil
     monkeypatch.setattr("prompt_toolkit.output.defaults.create_output", lambda *args, **kwargs: DummyOutput())
     bash = osutil.find_bash()
     if bash:
@@ -123,15 +123,15 @@ def isolated_home(tmp_path, monkeypatch):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)      # tests talk to fake servers only
     # naming a session takes a model call of its own, which scripted fake servers do not expect; tests of it turn it on
-    monkeypatch.setattr("freehand.session.auto_titles", lambda: False)
+    monkeypatch.setattr("ultimateharness.session.auto_titles", lambda: False)
     # nor a model list fetched ahead of a picker (the tests of it turn it on); each test starts with none kept
-    monkeypatch.setattr("freehand.ui.WARM", False)
+    monkeypatch.setattr("ultimateharness.ui.WARM", False)
     # nor the model catalog, which is a public address and not a fake server (the tests of it turn it on)
-    monkeypatch.setattr("freehand.session.CATALOG_AUTO", False)
-    monkeypatch.setattr("freehand.ui._models_seen", {})
+    monkeypatch.setattr("ultimateharness.session.CATALOG_AUTO", False)
+    monkeypatch.setattr("ultimateharness.ui._models_seen", {})
     # a first command waits two seconds for the files' snapshot and then runs without one. How fast the machine is
     # must not decide whether a test about undo or /diff has a checkpoint (the tests of the limit set it)
-    monkeypatch.setattr("freehand.snapshots.TOOL_WAIT_S", 30.0)
+    monkeypatch.setattr("ultimateharness.snapshots.TOOL_WAIT_S", 30.0)
     return home
 
 

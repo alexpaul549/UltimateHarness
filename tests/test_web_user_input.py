@@ -1,6 +1,6 @@
 """The desktop and Web share the question card and its session-scoped SSE updates."""
 from fakes import FakeResponses, call, say
-from freehand import session
+from ultimateharness import session
 import test_web_e2e as e2e
 
 chrome_page = e2e.chrome_page

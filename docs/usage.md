@@ -131,7 +131,7 @@ A turn longer than 30 seconds rings the terminal bell when it ends; set `"notify
 The first message of a session carries the environment (cwd, OS, shell, date, git root), your own
 `~/.freehand/AGENTS.md` if you keep one, every `AGENTS.md` from the repository root down to the current directory
 (`CLAUDE.md` where a directory has no `AGENTS.md`), and one line per skill. The system prompt is
-[`src/freehand/prompt.md`](../src/freehand/prompt.md): seven lines.
+[`src/ultimateharness/prompt.md`](../src/ultimateharness/prompt.md): seven lines.
 
 ## Skills
 
@@ -418,10 +418,10 @@ per command.
 ## Prices
 
 The cost shown to you and to the model comes from a built-in table of list prices
-(`PRICING` in [`runtime/agent.py`](../src/freehand/runtime/agent.py), with the date each block was read). Providers
-change prices; when the table is out of date, set `pricing_per_token` in a session's `config.json`. A model the table
-does not know shows no cost rather than a wrong one. With a ChatGPT sign-in the figure is what the tokens would cost
-at API prices, not what you are charged.
+(`PRICING` in [`runtime/agent.py`](../src/ultimateharness/runtime/agent.py), with the date each block was read).
+Providers change prices; when the table is out of date, set `pricing_per_token` in a session's
+`config.json`. A model the table does not know shows no cost rather than a wrong one. With a ChatGPT sign-in the figure
+is what the tokens would cost at API prices, not what you are charged.
 
 ## Steering a running response
 

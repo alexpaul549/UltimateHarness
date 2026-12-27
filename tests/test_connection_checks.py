@@ -6,8 +6,8 @@ import urllib.error
 
 import pytest
 
-from freehand import session, ui
-from freehand.runtime import auth, providers
+from ultimateharness import session, ui
+from ultimateharness.runtime import auth, providers
 import test_connections as conn
 import test_workbench as wb
 

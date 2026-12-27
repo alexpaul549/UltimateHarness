@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from freehand import ui
+from ultimateharness import ui
 import test_connections as connections
 import test_model_discovery as discovery
 import test_web_e2e as e2e
@@ -365,7 +365,7 @@ def test_safe_discovery_errors_keep_manual_model_entry(
 
 def test_persistent_is_an_explicit_choice_only_on_the_supported_model(client, chrome_page, monkeypatch):
     from browser_ui import click, review_screenshots
-    from freehand import session
+    from ultimateharness import session
 
     model = "gpt-6.3-astra"
     session.save_setting("model", model)

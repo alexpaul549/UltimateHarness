@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from freehand import control, export, session
-from freehand.runtime.agent import Agent
+from ultimateharness import control, export, session
+from ultimateharness.runtime.agent import Agent
 
 
 @pytest.mark.parametrize("separator", [" ", "\u2028", "\u2029", "\x85"])

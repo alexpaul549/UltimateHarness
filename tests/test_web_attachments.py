@@ -7,7 +7,7 @@ import pytest
 
 from browser_ui import click, key, review_screenshots
 from fakes import FakeResponses, say
-from freehand import workbench_state
+from ultimateharness import workbench_state
 import test_web_e2e_more as e2e
 
 page = e2e.page

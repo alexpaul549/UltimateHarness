@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from freehand import server
+from ultimateharness import server
 from repl_driver import wait_until
 import test_web_e2e as e2e
 import test_web_files as files

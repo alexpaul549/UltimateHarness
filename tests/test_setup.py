@@ -12,8 +12,8 @@ import pytest
 
 from fakes import FakeResponses, call, meta, say, transcript
 from repl_driver import Driver, wait_until
-from freehand import cli, session
-from freehand.runtime import auth, providers
+from ultimateharness import cli, session
+from ultimateharness.runtime import auth, providers
 
 
 # ---- settings ------------------------------------------------------------------------------------------------------ #
@@ -347,7 +347,7 @@ def test_print_mode_fork_json_names_the_copy(tmp_path, monkeypatch, capsys):
 
 
 def test_print_mode_fork_works_while_the_session_is_running_elsewhere(tmp_path, monkeypatch, capsys):
-    from freehand.runtime.agent import Agent
+    from ultimateharness.runtime.agent import Agent
     srv = FakeResponses([[say("first done")], [say("branch answer")]])
     try:
         session.save_setting("api_base", srv.url)
@@ -459,7 +459,7 @@ def test_the_json_stream_opens_with_the_session_and_closes_with_the_result(tmp_p
 
 def test_signing_in_over_ssh_says_how_the_browser_gets_back_and_opens_none(monkeypatch, capsys):
     # The sign-in ends at 127.0.0.1 on the machine Freehand runs on; a browser on another computer cannot reach it.
-    from freehand.runtime import auth
+    from ultimateharness.runtime import auth
     seen = {}
 
     def fake_login(store, **kw):
@@ -500,7 +500,7 @@ def test_ambiguous_resume_never_starts_a_new_session(capsys):
 
 @pytest.mark.parametrize("as_json", [True, False])
 def test_headless_busy_resume_is_a_startup_error(tmp_path, capsys, as_json):
-    from freehand.runtime.agent import Agent
+    from ultimateharness.runtime.agent import Agent
     session.save_setting("api_base", "http://127.0.0.1:1")
     d = session.create(tmp_path, interactive=True)
     with Agent(d)._session_lock():
@@ -520,7 +520,7 @@ def test_headless_busy_resume_is_a_startup_error(tmp_path, capsys, as_json):
 
 
 def test_headless_interrupt_finishes_the_json_stream(tmp_path, monkeypatch, capsys):
-    from freehand.runtime.agent import Agent
+    from ultimateharness.runtime.agent import Agent
     srv = FakeResponses([[call("bash", 1, command="true")]])
     try:
         session.save_setting("api_base", srv.url)

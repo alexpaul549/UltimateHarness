@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from freehand import modelicons, session
+from ultimateharness import modelicons, session
 from test_server import Client
 
 CATALOG = {
@@ -94,7 +94,7 @@ def test_every_icon_the_index_can_name_is_bundled_and_draws_nothing_but_shapes()
 
 
 def test_brief_windows_sharing_violation_does_not_cache_an_empty_catalog(monkeypatch):
-    from freehand.runtime import osutil
+    from ultimateharness.runtime import osutil
 
     monkeypatch.setattr(osutil, 'WINDOWS', True)
     monkeypatch.setattr(modelicons, '_index', None)
@@ -116,7 +116,7 @@ def test_brief_windows_sharing_violation_does_not_cache_an_empty_catalog(monkeyp
 
 
 def test_catalog_recovers_on_the_next_request_after_an_access_error(monkeypatch):
-    from freehand.runtime import osutil
+    from ultimateharness.runtime import osutil
 
     monkeypatch.setattr(modelicons, '_index', None)
     with monkeypatch.context() as busy:

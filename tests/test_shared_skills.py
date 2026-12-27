@@ -5,8 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from freehand import session
-from freehand.runtime import auth
+from ultimateharness import session
+from ultimateharness.runtime import auth
 
 
 class TestSharedSkills(unittest.TestCase):

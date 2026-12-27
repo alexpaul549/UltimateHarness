@@ -10,7 +10,7 @@ import pytest
 
 import fake_ws
 import fakes
-from freehand.runtime import providers
+from ultimateharness.runtime import providers
 from fakes import (FakeAuth, FakeResponses, call, say, load_runtime, make_session, meta, send_json, send_sse,
                    signed_in_store, stream_events)
 from test_runtime import serve
@@ -290,7 +290,7 @@ def test_an_https_request_reaches_the_network_on_every_python():
     # the handler itself (Python 3.12 removed what it once passed on: every HTTPS call failed there).
     import socket
     import urllib.error
-    from freehand.runtime import providers
+    from ultimateharness.runtime import providers
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]

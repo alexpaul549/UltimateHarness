@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from freehand import mcp
+from ultimateharness import mcp
 
 # A virtual environment's python.exe on Windows is a launcher that keeps its own copy of the pipe open, so the
 # output would not read as closed: the interpreter itself is started instead.

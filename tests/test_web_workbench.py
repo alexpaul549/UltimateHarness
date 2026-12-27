@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from freehand import server, session
+from ultimateharness import server, session
 from test_server import Client
 import test_web_e2e as e2e
 import test_workbench as wb
@@ -433,7 +433,7 @@ def test_activity_shows_what_runs_and_reviewing_folds_cards_away_with_undo(clien
 
 
 def test_a_turn_says_what_it_is_doing():
-    from freehand.control import doing
+    from ultimateharness.control import doing
 
     now = doing({"type": "model_call"}, None)
     assert now == {"kind": "thinking"}

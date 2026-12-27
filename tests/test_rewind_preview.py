@@ -3,7 +3,7 @@ import threading
 
 import pytest
 
-from freehand import session
+from ultimateharness import session
 from test_server import project as project_fixture
 
 project = project_fixture

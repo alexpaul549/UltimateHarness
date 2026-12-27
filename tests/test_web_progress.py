@@ -5,7 +5,7 @@ import json
 
 import browser_ui as ui
 import test_web_timeline as timeline
-from freehand import session
+from ultimateharness import session
 
 page = timeline.page
 SWITCH = "#dialog .progress-setting .switch"

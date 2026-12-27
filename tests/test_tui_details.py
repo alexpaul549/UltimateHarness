@@ -11,8 +11,8 @@ from rich.console import Console
 from rich.text import Text
 
 from fakes import FakeResponses, call, say, stand_in_editor
-from freehand import session, tui, ui
-from freehand.inputs import FileIndex
+from ultimateharness import session, tui, ui
+from ultimateharness.inputs import FileIndex
 from repl_driver import Driver, wait_until
 
 

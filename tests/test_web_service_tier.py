@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from freehand import modelmetadata, session, ui
+from ultimateharness import modelmetadata, session, ui
 from test_web_model_settings import choose, click, edit, fill, loaded, open_models, save
 from test_web_workbench import start
 import test_web_e2e as e2e

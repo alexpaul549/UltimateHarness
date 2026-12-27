@@ -10,20 +10,25 @@ from pathlib import Path
 
 import pytest
 
-import freehand
-from freehand import acp_mcp, cli, mcp, session
-from freehand.runtime import agent
+import ultimateharness
+from ultimateharness import acp_mcp, cli, mcp, session
+from ultimateharness.runtime import agent
 from test_mcp import STDIO_SERVER
 
 
 def test_runtime_and_desktop_versions_match_the_package():
-    assert agent.VERSION == freehand.__version__
+    assert agent.VERSION == ultimateharness.__version__
     desktop = Path(__file__).resolve().parents[1] / "desktop"
     package = json.loads((desktop / "package.json").read_text())
     lock = json.loads((desktop / "package-lock.json").read_text())
-    assert package["version"] == freehand.__version__
-    assert lock["version"] == freehand.__version__
-    assert lock["packages"][""]["version"] == freehand.__version__
+    assert package["version"] == ultimateharness.__version__
+    assert lock["version"] == ultimateharness.__version__
+    assert lock["packages"][""]["version"] == ultimateharness.__version__
+
+
+def test_primary_import_uses_the_ultimateharness_package():
+    assert ultimateharness.__name__ == "ultimateharness"
+    assert Path(ultimateharness.__file__).parent.name == "ultimateharness"
 
 
 DEBIAN_CA = "/etc/ssl/certs/ca-certificates.crt"
@@ -117,14 +122,14 @@ def test_the_bundled_cli_tells_the_model_a_command_that_reaches_its_mcp_servers(
     capsys.readouterr()
     command = session.own_command() + " mcp"
     assert f"`{command} call <server> <tool> '<JSON arguments>'`" in session.context_block(tmp_path)
-    # as the model would from bash: the binary is Freehand itself, and it refuses the `-m freehand` of a Python
+    # as the model would from bash: the binary is Freehand itself, and it refuses the `-m ultimateharness` of a Python
     done = subprocess.run(command + """ call fake echo '{"text": "hi"}' --timeout 10""", shell=True, cwd=tmp_path,
                           capture_output=True, text=True, timeout=60)
     assert done.returncode == 0 and done.stdout.startswith("hi | "), done.stderr
 
 
 def test_update_uses_the_installer(tmp_path):
-    pkg = tmp_path / "lib" / "python3.12" / "site-packages" / "freehand" / "__init__.py"
+    pkg = tmp_path / "lib" / "python3.12" / "site-packages" / "ultimateharness" / "__init__.py"
     pkg.parent.mkdir(parents=True)
     pip = [sys.executable, "-m", "pip", "install", "--upgrade", "--force-reinstall"]
     assert cli.update_command(tmp_path, pkg) == pip + ["git+https://github.com/alexpaul549/UltimateHarness"]
@@ -132,7 +137,7 @@ def test_update_uses_the_installer(tmp_path):
     assert cli.update_command(tmp_path, pkg) == ["pipx", "upgrade", "freehand-ai"]
     (tmp_path / "uv-receipt.toml").write_text("")
     assert cli.update_command(tmp_path, pkg) == ["uv", "tool", "upgrade", "freehand-ai"]
-    assert cli.update_command(tmp_path, Path(freehand.__file__)) is None     # this source checkout
+    assert cli.update_command(tmp_path, Path(ultimateharness.__file__)) is None     # this source checkout
 
 
 @pytest.mark.skipif(os.name == "nt", reason="install.sh is for macOS and Linux; Windows has install.ps1")
@@ -214,13 +219,13 @@ def test_windows_update_respects_installer_without_replacing_a_running_exe(tmp_p
     origin = '{"url":"file:///C:/Test%20Folder", "dir_info":{}}' if installer == "checkout" else None
     monkeypatch.setattr(metadata, "distribution", lambda name: SimpleNamespace(read_text=lambda path: origin))
     root = tmp_path / "Freehand Tools"
-    site = root / "Lib" / "site-packages" / "freehand"
+    site = root / "Lib" / "site-packages" / "ultimateharness"
     site.mkdir(parents=True)
     for key, marker in (("uv", "uv-receipt.toml"), ("pipx", "pipx_metadata.json")):
         if installer == key or (installer == "checkout" and key == "uv"):
             (root / marker).touch()
     if installer != "source":
-        monkeypatch.setattr(freehand, "__file__", str(site / "__init__.py"))
+        monkeypatch.setattr(ultimateharness, "__file__", str(site / "__init__.py"))
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(sys, "prefix", str(root))
     monkeypatch.setattr(sys, "frozen", installer == "desktop", raising=False)
@@ -247,7 +252,7 @@ def test_windows_update_respects_installer_without_replacing_a_running_exe(tmp_p
 ])
 @pytest.mark.parametrize("mode", ["__terminal__", "__acp_mcp__", "models"])
 def test_desktop_children_use_system_libraries(monkeypatch, platform, frozen, library_path, expected, mode):
-    from freehand import terminal_child
+    from ultimateharness import terminal_child
 
     entry = Path(__file__).resolve().parents[1] / "desktop" / "bundle_entry.py"
     monkeypatch.setattr(os, "environ", {"LD_LIBRARY_PATH": library_path})

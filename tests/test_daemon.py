@@ -10,7 +10,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from freehand import daemon
+from ultimateharness import daemon
 
 
 def stop(state):

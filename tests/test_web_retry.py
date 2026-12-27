@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 
-from freehand import control, session
+from ultimateharness import control, session
 import test_web_timeline as timeline
 
 page = timeline.page

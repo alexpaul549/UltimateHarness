@@ -10,9 +10,9 @@ from urllib.parse import quote
 
 import pytest
 
-from freehand import session, workbench, workbench_state
-from freehand.runtime import auth
-from freehand.snapshots import SnapshotError
+from ultimateharness import session, workbench, workbench_state
+from ultimateharness.runtime import auth
+from ultimateharness.snapshots import SnapshotError
 from repl_driver import wait_until
 from test_server import Client
 
@@ -470,7 +470,7 @@ def test_windows_mcp_paths_and_quoted_assignments(monkeypatch):
 
 
 def test_missing_git_bash_leaves_conversation_idle(client, monkeypatch):
-    from freehand.control import ControlError
+    from ultimateharness.control import ControlError
     controller = client.hub.controller(create(client))
     with monkeypatch.context() as m:
         m.setattr(workbench.osutil, 'WINDOWS', True)

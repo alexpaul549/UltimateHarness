@@ -11,7 +11,7 @@ from prompt_toolkit.key_binding.vi_state import InputMode
 from prompt_toolkit.selection import SelectionState
 
 from fakes import say, send_json, send_sse, stand_in_editor, stream_events
-from freehand import session, tui
+from ultimateharness import session, tui
 from repl_driver import Driver, wait_until
 from test_runtime import serve
 from test_tui_fixes import started, plain

@@ -7,7 +7,7 @@ import pytest
 
 import browser_ui as ui
 import test_web_timeline as timeline
-from freehand import session, workbench_state
+from ultimateharness import session, workbench_state
 
 page = timeline.page
 
@@ -169,7 +169,7 @@ def test_composer_sends_explicit_intent_and_keeps_old_backend_steering(page, mod
 
 @pytest.fixture()
 def queued_session(page, tmp_path, monkeypatch):
-    from freehand.control import Controller
+    from ultimateharness.control import Controller
 
     session.set_trust(tmp_path, True)
     controllers = []
@@ -214,7 +214,8 @@ def test_model_chip_distinguishes_pending_effort_from_the_current_turn(page, que
 
 
 def test_pending_effort_shows_the_level_the_new_model_will_use(page, queued_session, monkeypatch):
-    monkeypatch.setattr("freehand.modelmetadata.bundled_efforts", lambda: {"api.openai.com": {"limited": "low high"}})
+    monkeypatch.setattr("ultimateharness.modelmetadata.bundled_efforts",
+                        lambda: {"api.openai.com": {"limited": "low high"}})
     effort = "document.querySelector('#model .effort').textContent"
     page.eval("setEffort('xhigh')")
     page.eval("chooseModel('limited')")

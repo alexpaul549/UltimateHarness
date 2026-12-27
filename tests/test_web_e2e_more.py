@@ -16,8 +16,8 @@ import pytest
 
 import test_web_e2e as e2e
 from fakes import FakeResponses, call, say, send_json, send_sse, stream_events
-from freehand import server, session
-from freehand.runtime.agent import Agent
+from ultimateharness import server, session
+from ultimateharness.runtime.agent import Agent
 
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5E"
                        "rkJggg==")
@@ -264,7 +264,7 @@ def test_overview_changes_follow_a_running_turn_and_an_undo(tmp_path, isolated_h
 
 
 def test_settings_ask_before_removing_or_replacing_and_say_what_they_did(tmp_path, isolated_home, page, monkeypatch):
-    monkeypatch.setattr("freehand.ui._fetch_models", lambda cfg: [])
+    monkeypatch.setattr("ultimateharness.ui._fetch_models", lambda cfg: [])
     srv = FakeResponses([])
     httpd, hub = serve(tmp_path, srv.url, page)
     pane = "document.querySelector('#dialog .pane')"
@@ -656,7 +656,7 @@ def test_the_model_chip_opens_one_panel_at_once_with_the_models_and_the_effort(t
         fetched.append(1)
         time.sleep(1.5)
         return ["claude-haiku", "gpt-luna", "gpt-sol"]
-    monkeypatch.setattr("freehand.ui._fetch_models", slow)
+    monkeypatch.setattr("ultimateharness.ui._fetch_models", slow)
     srv = FakeResponses([[say("on luna")]])
     httpd, hub = serve(tmp_path, srv.url, page)
     # each row says the model's name as people say it; the service's own spelling is its tooltip
@@ -694,7 +694,7 @@ def test_before_the_list_comes_the_panel_says_so_and_fills_in(tmp_path, page, mo
     def held(cfg):
         gate.wait(10)
         return ["only-one"]
-    monkeypatch.setattr("freehand.ui._fetch_models", held)
+    monkeypatch.setattr("ultimateharness.ui._fetch_models", held)
     srv = FakeResponses([])
     httpd, hub = serve(tmp_path, srv.url, page)
     try:
@@ -839,9 +839,10 @@ def test_the_effort_buttons_are_those_the_picked_model_takes(tmp_path, page, mon
     # A model that does not take the effort set gets the nearest one it does, and the page says so.
     srv = FakeResponses([])
     host = urllib.parse.urlparse(srv.url).hostname
-    monkeypatch.setattr("freehand.modelmetadata.bundled_efforts",
+    monkeypatch.setattr("ultimateharness.modelmetadata.bundled_efforts",
                         lambda: {host: {"gpt-sol": "low high max", "gpt-luna": "none high", "gpt-fixed": ""}})
-    monkeypatch.setattr("freehand.ui._fetch_models", lambda cfg: ["gpt-sol", "gpt-luna", "gpt-fixed", "gpt-other"])
+    monkeypatch.setattr("ultimateharness.ui._fetch_models",
+                        lambda cfg: ["gpt-sol", "gpt-luna", "gpt-fixed", "gpt-other"])
     httpd, hub = serve(tmp_path, srv.url, page)
     seg = "[...document.querySelectorAll('.pop.models .seg button')].map(b => b.textContent)"
 

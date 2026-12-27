@@ -6,8 +6,8 @@ import time
 
 import pytest
 
-from freehand import session, stats
-from freehand.runtime import agent, auth, providers
+from ultimateharness import session, stats
+from ultimateharness.runtime import agent, auth, providers
 
 
 def listing(slug, canonical, cost_in, cost_out, **more):

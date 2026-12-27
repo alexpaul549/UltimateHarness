@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from freehand import terminals, winpty
+from ultimateharness import terminals, winpty
 
 
 def input_terminal(handle):

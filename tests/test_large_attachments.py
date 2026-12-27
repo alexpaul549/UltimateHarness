@@ -11,7 +11,7 @@ from io import BytesIO
 import pytest
 
 from fakes import FakeResponses, say
-from freehand import attachments, inputs, session
+from ultimateharness import attachments, inputs, session
 from repl_driver import Driver
 import test_web_e2e_more as web
 

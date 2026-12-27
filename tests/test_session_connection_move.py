@@ -7,7 +7,7 @@ import pytest
 
 from fake_providers import FakeChat
 from fakes import FakeResponses, say
-from freehand import connections, control, session
+from ultimateharness import connections, control, session
 from repl_driver import Driver, wait_until
 
 

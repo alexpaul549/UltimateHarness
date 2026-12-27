@@ -3,7 +3,7 @@ import threading
 
 from browser_ui import review_screenshots
 from fakes import FakeResponses, call, say
-from freehand import snapshots
+from ultimateharness import snapshots
 import test_web_e2e as e2e
 
 chrome_page = e2e.chrome_page

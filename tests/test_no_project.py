@@ -8,8 +8,8 @@ from urllib.parse import quote
 import pytest
 
 from fakes import FakeResponses, call, say
-from freehand import server, session
-from freehand.control import Controller
+from ultimateharness import server, session
+from ultimateharness.control import Controller
 from repl_driver import wait_until
 from test_server import Client
 

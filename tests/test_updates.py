@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from freehand import __version__, cli, session, ui, updates
+from ultimateharness import __version__, cli, session, ui, updates
 from repl_driver import Driver, wait_until
 
 NEWER = "999.0.0"

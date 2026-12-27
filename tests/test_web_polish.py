@@ -6,7 +6,7 @@ import json
 
 import browser_ui as ui
 import test_web_timeline as timeline
-from freehand import session
+from ultimateharness import session
 
 page = timeline.page
 
@@ -740,8 +740,8 @@ def test_working_sessions_stay_together_when_another_finishes_or_is_reviewed(pag
 
 
 def test_models_rows_wear_brand_marks_and_keep_lesser_actions_out_of_sight(page):
-    from freehand import connections
-    from freehand.runtime import auth, providers
+    from ultimateharness import connections
+    from ultimateharness.runtime import auth, providers
     auth.Store().set_api_key("OPENROUTER_API_KEY", "fixture-only")
     connections.mutate({"operation": "save", "name": "OpenRouter", "default": True, "config": {
         "provider": providers.CHAT, "api_base": "https://openrouter.ai/api/v1", "api_key_env": "OPENROUTER_API_KEY",
@@ -752,7 +752,7 @@ def test_models_rows_wear_brand_marks_and_keep_lesser_actions_out_of_sight(page)
     assert page.eval("[...document.querySelectorAll('#dialog .svc-mark')]"
                      ".every(m => !m.style.getPropertyValue('--tint'))")
     # every service offered has a mark to show under the name the icon catalog gives it: none is left a letter
-    from freehand import modelicons
+    from ultimateharness import modelicons
     assert modelicons.icon_for(page.eval("serviceBrand('copilot')")) == "githubcopilot"
     # make default waits for the row to be pointed at or reached by keyboard
     hidden = page.eval("[...document.querySelectorAll('#dialog .model-conn .reveal')]"
@@ -763,9 +763,9 @@ def test_models_rows_wear_brand_marks_and_keep_lesser_actions_out_of_sight(page)
 
 
 def test_a_newcomer_adds_a_service_by_picking_it_and_pasting_its_key(page, monkeypatch):
-    from freehand import connections
-    from freehand.runtime import auth
-    monkeypatch.setattr("freehand.ui._fetch_models", lambda cfg: [])
+    from ultimateharness import connections
+    from ultimateharness.runtime import auth
+    monkeypatch.setattr("ultimateharness.ui._fetch_models", lambda cfg: [])
     page.eval("void openSettings('account')")
     # nothing works yet: what new conversations would use says so, and the services are there to pick from
     page.wait_for("Boolean(document.querySelector('#dialog .service-tile[data-service=openai]'))")
@@ -792,9 +792,9 @@ def test_a_local_server_and_a_custom_endpoint_are_really_connected(page, monkeyp
     it; a custom endpoint keeps its address, protocol and key, the key under a variable of its own."""
     import http.server
     import threading
-    from freehand import ui as model_ui
-    from freehand import connections
-    from freehand.runtime import auth
+    from ultimateharness import ui as model_ui
+    from ultimateharness import connections
+    from ultimateharness.runtime import auth
 
     class Models(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
@@ -851,8 +851,8 @@ def test_a_local_server_and_a_custom_endpoint_are_really_connected(page, monkeyp
 
 
 def test_a_gateway_is_not_taken_for_the_service_its_endpoint_once_named(page):
-    from freehand import session as settings
-    from freehand.runtime import providers
+    from ultimateharness import session as settings
+    from ultimateharness.runtime import providers
     for key, value in {"provider": providers.CHAT, "api_base": "https://openrouter.ai/api/v1",
                        "api_key_env": "OPENROUTER_API_KEY", "model": "acme-dev-anthropic-claude-opus-5-5",
                        "gateway": {"api_base": "http://127.0.0.1:9/v1", "api_key_env": "GATEWAY_API_KEY"}}.items():

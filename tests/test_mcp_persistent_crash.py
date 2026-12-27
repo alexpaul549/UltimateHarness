@@ -11,7 +11,7 @@ import time
 
 import pytest
 
-from freehand import cli, mcp, session
+from ultimateharness import cli, mcp, session
 from repl_driver import wait_until
 
 CRASHABLE_SERVER = r'''

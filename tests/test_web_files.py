@@ -11,7 +11,7 @@ from urllib.parse import quote
 
 import pytest
 
-from freehand import server, session
+from ultimateharness import server, session
 from repl_driver import wait_until
 from test_server import Client
 from test_web_math import markdown

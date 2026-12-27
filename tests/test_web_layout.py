@@ -491,7 +491,7 @@ def test_the_composer_keeps_to_the_column_of_the_text_at_every_width(client, chr
 
 
 def test_grey_words_can_be_read_on_every_surface_of_both_themes():
-    css = (Path(__file__).parents[1] / "src/freehand/web/app.css").read_text(encoding="utf-8")
+    css = (Path(__file__).parents[1] / "src/ultimateharness/web/app.css").read_text(encoding="utf-8")
 
     def light(colour):
         parts = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -510,7 +510,7 @@ def test_grey_words_can_be_read_on_every_surface_of_both_themes():
 
 
 def test_type_and_corners_come_from_one_scale():
-    web = Path(__file__).parents[1] / "src/freehand/web"
+    web = Path(__file__).parents[1] / "src/ultimateharness/web"
     for sheet in sorted(web.glob("*.css")):
         css = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)
         assert re.findall(r"font-size: *[\d.]+px|font: (?:[a-z\d]+ )*[\d.]+px", css) == [], sheet.name

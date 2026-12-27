@@ -6,7 +6,7 @@ import json
 import threading
 import time
 
-from freehand import ui
+from ultimateharness import ui
 import test_connections as connections
 import test_web_e2e as e2e
 import test_web_model_picker as mp
