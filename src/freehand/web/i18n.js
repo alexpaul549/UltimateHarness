@@ -486,7 +486,8 @@
       "重启本地服务后即可使用下一问建议。请停止并重新启动 freehand web，然后打开新的地址；仅刷新页面不会更新后端。",
     "Applies after the current turn": "将在当前轮次结束后生效",
     "This conversation and new ones": "当前会话及新会话",
-    "How conversations behave, and when Freehand asks for your attention.": "会话如何运作，以及 Freehand 何时提醒你。",
+    "How conversations behave, and when UltimateHarness asks for your attention.":
+      "会话如何运作，以及 UltimateHarness 何时提醒你。",
     "Theme, type and spacing. The theme follows you to every window.": "主题、文字与间距。主题会同步到每个窗口。",
     "Keys for what you do most. Choose one and press the new keys.": "常用操作的快捷键。点击后按下新的组合键。",
     "The services that run your models. Keys stay on this computer.": "运行模型的服务。密钥只保存在这台电脑上。",
@@ -498,8 +499,8 @@
       "为特定任务准备的说明，任务匹配时模型会读取。",
     "Shared personal skills (read-only)": "共享的个人技能（只读）",
     "What your conversations cost, estimated from the tokens they used.": "根据用量估算的会话花费。",
-    "Folders Freehand made so a conversation could work apart from your checkout.":
-      "Freehand 为会话单独创建的工作目录，与你的检出互不干扰。",
+    "Folders UltimateHarness made so a conversation could work apart from your checkout.":
+      "UltimateHarness 为会话单独创建的工作目录，与你的检出互不干扰。",
     "Deleted conversations, with their history, until you delete them for good.": "已删除的会话及其记录，直到你永久删除。",
     "Defaults for new conversations: protocol, endpoint and limits.": "新会话的默认设置：协议、地址与限制。",
     "The model new conversations use, and how UltimateHarness reaches it. Open conversations keep theirs.":
@@ -517,8 +518,8 @@
     "Remove the saved key?": "移除已保存的密钥？", "key removed": "密钥已移除",
     "Pick another service below with Make default. Conversations already open keep the one they started with.":
       "可在下方用“设为默认”换一个服务。已打开的会话继续使用它开始时的服务。",
-    "Keys are kept in auth.json in Freehand's home, readable by your account only, and never shown again once saved.":
-      "密钥保存在 Freehand 目录的 auth.json 中，仅你的账户可读，保存后不会再显示。",
+    "Keys are kept in auth.json in UltimateHarness's home, readable by your account only, and never shown again once saved.":
+      "密钥保存在 UltimateHarness 目录的 auth.json 中，仅你的账户可读，保存后不会再显示。",
     "As text, as a title you can open, or not at all":
       "显示为文字、可展开的标题，或不显示",
     "Open files in": "打开文件方式", "The editor that Open in editor uses": "“在编辑器中打开”使用的编辑器",

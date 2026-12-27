@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 import stat
+from pathlib import Path
 import urllib.parse
 import urllib.request
 
@@ -183,3 +184,21 @@ def test_the_home_is_private_to_its_owner_even_if_an_older_version_left_it_open(
     auth.home()
     if os.name != "nt":  # no mode bits on Windows: the profile directory keeps it private
         assert stat.S_IMODE(old.stat().st_mode) == 0o700
+
+
+def test_home_defaults_to_ultimateharness(tmp_path, monkeypatch):
+    monkeypatch.delenv("FREEHAND_HOME", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+
+    assert auth.home() == tmp_path / ".ultimateharness"
+
+
+def test_home_keeps_existing_freehand_data_usable(tmp_path, monkeypatch):
+    monkeypatch.delenv("FREEHAND_HOME", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    legacy = tmp_path / ".freehand"
+    legacy.mkdir()
+    (legacy / "config.json").write_text('{"provider":"openai-responses"}', encoding="utf-8")
+    (legacy / "sessions").mkdir()
+
+    assert auth.home() == legacy

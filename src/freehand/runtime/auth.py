@@ -68,11 +68,17 @@ _PRIVATE_HOMES: set[str] = set()
 
 
 def home() -> Path:
-    """$FREEHAND_HOME (default ~/.freehand). On Windows use a private directory; the OS controls its access list.
+    """$FREEHAND_HOME (default ~/.ultimateharness); use an existing ~/.freehand home for compatibility.
 
-    On POSIX, the directory (0700) protects files written with the default umask. Tighten a home created or
-    left wider by an older version the first time this process uses it."""
-    path = Path(os.environ.get("FREEHAND_HOME") or (Path.home() / ".freehand"))
+    On Windows use a private directory; the OS controls its access list. On POSIX, 0700 protects files written with
+    the default umask. Tighten a home created or left wider by an older version the first time this process uses it."""
+    configured = os.environ.get("FREEHAND_HOME")
+    if configured:
+        path = Path(configured)
+    else:
+        profile = Path.home()
+        current, legacy = profile / ".ultimateharness", profile / ".freehand"
+        path = current if current.exists() or not legacy.exists() else legacy
     key = str(path)
     if key not in _PRIVATE_HOMES:
         _PRIVATE_HOMES.add(key)

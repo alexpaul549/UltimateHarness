@@ -69,6 +69,11 @@ class TestSharedSkills(unittest.TestCase):
             skills = session.skills(self.home, project=True)
         self.assertEqual([str(self.managed / "notes" / "SKILL.md")], [s["path"] for s in skills])
 
+    def test_ultimateharness_home_includes_shared_skills(self) -> None:
+        with patch.object(auth, "home", return_value=self.home / ".ultimateharness"):
+            roots = session.skill_dirs(self.home)
+        self.assertEqual("shared", roots[self.shared])
+
     def test_custom_profile_excludes_personal_roots_even_in_a_trusted_home(self) -> None:
         custom = self.home / "custom"
         with patch.object(auth, "home", return_value=custom):
